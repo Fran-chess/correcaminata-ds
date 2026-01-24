@@ -1,0 +1,104 @@
+---
+interface Props {
+	imageSrc?: string;
+	imageAlt?: string;
+}
+
+const {
+	imageSrc,
+	imageAlt = "Correcaminata Dar Salud - 08 Febrero 2026"
+} = Astro.props;
+---
+
+<section class="banner">
+	{imageSrc ? (
+		<img src={imageSrc} alt={imageAlt} class="banner__image" />
+	) : (
+		<div class="banner__placeholder">
+			<div class="banner__placeholder-content">
+				<span class="placeholder__label">Banner Principal</span>
+				<span class="placeholder__event">CORRECAMINATA</span>
+				<span class="placeholder__date">08 FEB 2026 | Mar del Plata</span>
+				<span class="placeholder__note">Imagen pendiente de diseño</span>
+			</div>
+		</div>
+	)}
+</section>
+
+<style>
+	.banner {
+		margin-top: calc(60px + var(--spacing-md)); /* Header height + separación */
+		margin-bottom: var(--spacing-md);
+		width: 100%;
+	}
+
+	@media (min-width: 768px) {
+		.banner {
+			margin-top: 70px;
+			margin-bottom: 0;
+		}
+	}
+
+	.banner__image {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+
+	.banner__placeholder {
+		width: 100%;
+		aspect-ratio: 1/1;
+		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.banner__placeholder-content {
+		text-align: center;
+		color: var(--color-white);
+		padding: var(--spacing-lg);
+		max-width: 100%;
+	}
+
+	.placeholder__label {
+		display: block;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 2px;
+		opacity: 0.7;
+		margin-bottom: var(--spacing-sm);
+	}
+
+	.placeholder__event {
+		display: block;
+		font-size: clamp(1.5rem, 6vw, 4rem);
+		font-weight: 900;
+		line-height: 1;
+		margin-bottom: var(--spacing-xs);
+		max-width: 100%;
+		overflow-wrap: break-word;
+	}
+
+	.placeholder__date {
+		display: block;
+		font-size: clamp(1rem, 3vw, 1.5rem);
+		font-weight: 600;
+		opacity: 0.9;
+		margin-bottom: var(--spacing-md);
+	}
+
+	.placeholder__note {
+		display: inline-block;
+		font-size: 0.8rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: var(--radius-sm);
+	}
+
+	@media (min-width: 768px) {
+		.banner__placeholder {
+			aspect-ratio: 21/9;
+		}
+	}
+</style>

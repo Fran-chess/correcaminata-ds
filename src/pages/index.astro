@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Banner from '../components/Banner.astro';
+import Recaudacion from '../components/Recaudacion.astro';
+import BuscaFotos from '../components/BuscaFotos.astro';
+import TextoPrincipal from '../components/TextoPrincipal.astro';
+import ImageSection from '../components/ImageSection.astro';
+import ZonaPet from '../components/ZonaPet.astro';
+import Inscripcion from '../components/Inscripcion.astro';
+import Sponsors from '../components/Sponsors.astro';
+import Footer from '../components/Footer.astro';
+
+// ============================================
+// CONFIGURACIÓN - Actualizar según sea necesario
+// ============================================
+
+// Link de inscripción - REEMPLAZAR con el link oficial
+const ctaLink = "https://www.masentrada.app/events/correcaminata-solidaria-dar-salud?referred_by=da427937-1d66-4a1b-a522-2efa9c4513b1";
+
+// Recaudación - ACTUALIZAR MANUALMENTE (no hay API)
+const montoRecaudado = 342000;
+const inscriptos = 23;
+
+// ============================================
+---
+
+<Layout>
+	<Header ctaLink={ctaLink} />
+
+	<main>
+		<!-- 1. Banner principal -->
+		<Banner imageSrc="/banner.jpg" />
+
+		<!-- 2. Contador de recaudación (hardcoded) -->
+		<Recaudacion
+			montoRecaudado={montoRecaudado}
+			inscriptos={inscriptos}
+		/>
+
+		<!-- 3. Busca tus fotos -->
+		<BuscaFotos imageSrc="/tusFotosAca.jpg" />
+
+		<!-- 4. Texto principal: La salud nos mueve + Propósito -->
+		<TextoPrincipal />
+
+		<!-- 5. Imagen gente corriendo -->
+		<ImageSection
+			imageSrc="/gente_corriendo.jpg"
+			imageAlt="Participantes de la Correcaminata Dar Salud"
+			placeholderText="Gente corriendo"
+		/>
+
+		<!-- 6. Imagen circuito -->
+		<ImageSection
+			id="circuito"
+			imageSrc="/circuito.jpg"
+			imageAlt="Circuito de la Correcaminata"
+			placeholderText="Imagen Circuito"
+			aspectRatio="3/1"
+		/>
+
+		<!-- 7. Imagen remeras -->
+		<ImageSection
+			imageSrc="/remeras.jpg"
+			imageAlt="Remeras oficiales de la Correcaminata"
+			placeholderText="Imagen Remeras"
+			aspectRatio="1/1"
+		/>
+
+		<!-- 8. Zona Pet -->
+		<ZonaPet />
+
+		<!-- 9. Qué incluye la inscripción -->
+		<Inscripcion ctaLink={ctaLink} />
+
+		<!-- 10. Sponsors (pendiente diseño) -->
+		<Sponsors />
+	</main>
+
+	<Footer ctaLink={ctaLink} />
+</Layout>
