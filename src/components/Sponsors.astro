@@ -1,173 +1,173 @@
 ---
-interface Props {
-    imageSrc?: string;
-}
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionTitle from './SectionTitle.astro';
 
-const { imageSrc } = Astro.props;
+// Sponsors de la edición 2026. Pendiente: lista y logos 2027 (ver pendientes-antonella.md).
+// Los logos viven en src/assets/sponsors y Astro los reduce a 300/600px en el build.
+const logos = import.meta.glob<ImageMetadata>('../assets/sponsors/*.png', { eager: true, import: 'default' });
 
-// Lista de sponsors
-const sponsors = [
-    { name: "Cooperadora de los Hospitales de Mar del Plata", logo: "/sponsor1.png" },
-    { name: "Sponsor 2", logo: "/sponsor2.png" },
-    { name: "Sponsor 3", logo: "/sponsor3.png" },
-    { name: "Sponsor 4", logo: "/sponsor4.png" },
-    { name: "Sponsor 5", logo: "/sponsor5.png" },
-    { name: "Sponsor 6", logo: "/sponsor6.png" },
-    { name: "Sponsor 7", logo: "/sponsor7.png" },
-    { name: "Sponsor 8", logo: "/sponsor8.png" },
-    { name: "Sponsor 9", logo: "/sponsor9.png" },
-    { name: "Sponsor 10", logo: "/sponsor10.png" },
-    { name: "Sponsor 11", logo: "/sponsor11.png" },
-    { name: "Sponsor 12", logo: "/sponsor12.png" },
-    { name: "Sponsor 13", logo: "/sponsor13.png" },
-    { name: "Sponsor 14", logo: "/sponsor14.png" },
-    { name: "Sponsor 15", logo: "/sponsor15.png" },
-    { name: "Sponsor 16", logo: "/sponsor16.png" },
-    { name: "Sponsor 17", logo: "/sponsor17.png" },
-    { name: "Clínica", logo: "/logo-clinica.png" },
-    { name: "Dibu 23 Agua", logo: "/Marca%20Dibu23-Agua-02.png" },
-    { name: "Clínica Colón", logo: "/clinica-colon.png" },
+const lista = [
+	{ archivo: "cooperadora-hospitales", nombre: "Cooperadora de los Hospitales de Mar del Plata (HIGA y HIEMI)" },
+	{ archivo: "pierino-caffe", nombre: "Pierino Caffè" },
+	{ archivo: "prevencion-salud", nombre: "Prevención Salud" },
+	{ archivo: "clinica-pueyrredon", nombre: "Clínica Pueyrredon" },
+	{ archivo: "animalia", nombre: "Animalia Veterinaria & Boutique" },
+	{ archivo: "alais-pharma", nombre: "Alaïs Pharma" },
+	{ archivo: "darsalud-internacion", nombre: "DarSalud Internación Domiciliaria" },
+	{ archivo: "sancor-seguros", nombre: "Sancor Seguros" },
+	{ archivo: "biodanza-srt", nombre: "Escuela de Biodanza SRT Costa Marplatense" },
+	{ archivo: "ontario-agua", nombre: "Ontario Agua de Mesa" },
+	{ archivo: "imagenes-mdq", nombre: "Imágenes MDQ" },
+	{ archivo: "paseo-aldrey", nombre: "Paseo Aldrey" },
+	{ archivo: "enfasis", nombre: "Énfasis" },
+	{ archivo: "mar-de-salina", nombre: "Mar de Salina" },
+	{ archivo: "cultura-bio", nombre: "Cultura Bio Multiespacio" },
+	{ archivo: "mar-del-plata", nombre: "Mar del Plata, todo lo que sí" },
+	{ archivo: "darsalud-kinesio", nombre: "DarSalud Kinesio Center" },
+	{ archivo: "clinica-25-de-mayo", nombre: "Clínica 25 de Mayo" },
+	{ archivo: "dibu23-agua", nombre: "Dibu23 Agua Mineral Natural" },
+	{ archivo: "clinica-colon", nombre: "Clínica Colón" },
 ];
+
+const sponsors = lista.map(({ archivo, nombre }) => {
+	const logo = logos[`../assets/sponsors/${archivo}.png`];
+	if (!logo) throw new Error(`Falta el logo src/assets/sponsors/${archivo}.png`);
+	return { nombre, logo };
+});
+
+// Dos filas de marquesina en sentidos opuestos. Cada fila se duplica para que el loop sea continuo.
+const mitad = Math.ceil(sponsors.length / 2);
+const filas = [sponsors.slice(0, mitad), sponsors.slice(mitad)];
 ---
 
-<section class="sponsors">
-    {imageSrc ? (
-        <img src={imageSrc} alt="Sponsors de la Correcaminata Dar Salud" class="sponsors__image" />
-    ) : (
-        <div class="sponsors__content">
-            <div class="container">
-                <div class="sponsors__header">
-                    <span class="sponsors__label">Sponsors</span>
-                    <h2 class="sponsors__titulo">Nos acompañan</h2>
-                </div>
+<section class="sponsors" id="sponsors">
+	<div class="container">
+		<SectionTitle kicker="Sponsors" titulo="Nos acompañan" align="center" data-reveal />
+	</div>
 
-                <div class="sponsors__grid">
-                    {sponsors.map((sponsor) => (
-                        <div class="sponsor-card">
-                            {sponsor.logo ? (
-                                <img src={sponsor.logo} alt={sponsor.name} class="sponsor-card__logo" />
-                            ) : (
-                                <span class="sponsor-card__placeholder">Logo</span>
-                            )}
-                        </div>
-                    ))}
-                </div>
-
-            </div>
-        </div>
-    )}
+	<div class="marquee" data-reveal style="--reveal-delay: 1">
+		{filas.map((fila, i) => (
+			<ul class:list={["marquee__fila", { "marquee__fila--reversa": i % 2 === 1 }]} role="list" style={`--dur: ${52 + i * 8}s`}>
+				{[false, true].map((copia) =>
+					fila.map(({ nombre, logo }) => (
+						<li class="sponsor" aria-hidden={copia ? "true" : undefined}>
+							<Image src={logo} alt={copia ? "" : nombre} width={300} densities={[1, 2]} format="webp" loading="lazy" />
+						</li>
+					))
+				)}
+			</ul>
+		))}
+	</div>
 </section>
 
 <style>
-    .sponsors {
-        display: block;
-        width: 100%;
-        position: relative;
-        z-index: 1;
-        background: #F3F4F6;
-    }
+	.sponsors {
+		padding: var(--section-y) 0;
+		background: var(--color-white);
+		overflow: hidden;
+	}
 
-    .sponsors__image {
-        width: 100%;
-        height: auto;
-        display: block;
-    }
+	.marquee {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	}
 
-    .sponsors__content {
-        padding: var(--spacing-xl) 0;
-        width: 100%;
-    }
+	.marquee__fila {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		width: max-content;
+		animation: marquee var(--dur) linear infinite;
+	}
 
-    .sponsors__header {
-        text-align: center;
-        margin-bottom: var(--spacing-lg);
-    }
+	.marquee__fila--reversa {
+		animation-direction: reverse;
+	}
 
-    .sponsors__label {
-        display: block;
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        color: var(--color-secondary);
-        opacity: 0.6;
-        margin-bottom: var(--spacing-xs);
-    }
+	.marquee:hover .marquee__fila,
+	.marquee:focus-within .marquee__fila {
+		animation-play-state: paused;
+	}
 
-    .sponsors__titulo {
-        font-size: clamp(1.5rem, 4vw, 2rem);
-        font-weight: 800;
-        color: var(--color-secondary);
-    }
+	/*
+	 * Baldosa gris neutro: los logos 2026 traen el fondo gris horneado (RGB ~228) y con
+	 * mix-blend-mode: darken ese fondo desaparece sobre una baldosa apenas más oscura,
+	 * sin recortar las imágenes. Cuando lleguen los logos 2027 con fondo transparente,
+	 * la baldosa puede ser blanca o del color que se quiera.
+	 */
+	.sponsor {
+		flex: 0 0 auto;
+		display: grid;
+		place-items: center;
+		width: 132px;
+		height: 84px;
+		margin-right: var(--spacing-sm);
+		padding: 12px 16px;
+		background: var(--color-tile);
+		border-radius: var(--radius-md);
+		isolation: isolate;
+		transition: transform var(--transition-fast);
+	}
 
-    /* Flexbox centrado para sponsors */
-    .sponsors__grid {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        gap: 24px 32px;
-        max-width: 1000px;
-        margin: 0 auto;
-        width: 100%;
-        box-sizing: border-box;
-    }
+	.sponsor:hover {
+		transform: translateY(-3px);
+	}
 
-    .sponsor-card {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100px;
-        height: 100px;
-        transition: transform 150ms ease, opacity 150ms ease;
-    }
+	.sponsor img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		mix-blend-mode: darken;
+		filter: grayscale(1);
+		opacity: 0.85;
+		transition: filter var(--transition-fast), opacity var(--transition-fast);
+	}
 
-    .sponsor-card:hover {
-        transform: scale(1.05);
-        opacity: 0.8;
-    }
+	.sponsor:hover img {
+		filter: none;
+		opacity: 1;
+	}
 
-    .sponsor-card__logo {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        filter: grayscale(100%);
-        opacity: 0.7;
-        transition: filter 150ms ease, opacity 150ms ease;
-    }
+	@keyframes marquee {
+		to { transform: translateX(-50%); }
+	}
 
-    .sponsor-card:hover .sponsor-card__logo {
-        filter: grayscale(0%);
-        opacity: 1;
-    }
+	@media (min-width: 768px) {
+		.marquee {
+			gap: var(--spacing-md);
+		}
 
-    .sponsor-card__placeholder {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #6B7280;
-        opacity: 0.5;
-    }
+		.sponsor {
+			width: 168px;
+			height: 104px;
+			margin-right: var(--spacing-md);
+			padding: 14px 20px;
+		}
+	}
 
-    /* Tablet */
-    @media (min-width: 480px) {
-        .sponsor-card {
-            width: 110px;
-            height: 110px;
-        }
-    }
+	/* Sin movimiento: grilla estática y sin copias */
+	@media (prefers-reduced-motion: reduce) {
+		.marquee {
+			-webkit-mask-image: none;
+			mask-image: none;
+		}
 
-    /* Desktop */
-    @media (min-width: 768px) {
-        .sponsors__content {
-            padding: 64px 0;
-        }
+		.marquee__fila {
+			width: auto;
+			flex-wrap: wrap;
+			justify-content: center;
+			row-gap: var(--spacing-sm);
+			padding: 0 var(--spacing-md);
+			animation: none;
+		}
 
-        .sponsors__grid {
-            gap: 32px 48px;
-        }
-
-        .sponsor-card {
-            width: 130px;
-            height: 130px;
-        }
-    }
+		.marquee__fila > [aria-hidden] {
+			display: none;
+		}
+	}
 </style>

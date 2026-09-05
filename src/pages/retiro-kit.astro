@@ -2,149 +2,127 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
 import { retiroKitProximamente } from '../config';
 
-const ctaLink = "https://www.masentrada.app/events/correcaminata-solidaria-dar-salud?referred_by=da427937-1d66-4a1b-a522-2efa9c4513b1";
+// Puntos de retiro. Se listan cuando retiroKitProximamente es false (src/config.ts).
+// Quedan los datos de la edición 2026 como referencia: actualizar fechas, horarios y lugares al reactivar.
+const puntosDeRetiro = [
+	{
+		fecha: "Lunes 2 de Febrero",
+		horario: "18:00 hs",
+		lugar: "Centro Cultural Paseo Aldrey",
+		direccion: "Sarmiento 2601, Mar del Plata",
+	},
+	{
+		fecha: "3, 4 y 5 de Febrero",
+		horario: "10:00 a 16:00 hs",
+		lugar: "Dar Salud Casa Central",
+		direccion: "La Rioja 2371, Mar del Plata",
+	},
+];
 
-// Pausa (ver src/config.ts): título con "(Próximamente)", sin tarjetas de fechas.
-const titulo = retiroKitProximamente ? "Retiro de Kit (Próximamente)" : "Retiro de Kit";
+const titulo = retiroKitProximamente ? "Retiro de kit (Próximamente)" : "Retiro de kit";
 const descripcion = retiroKitProximamente
 	? "Retiro de kit para la Correcaminata Solidaria Dar Salud. Muy pronto publicamos las fechas y ubicaciones."
 	: "Información sobre retiro de kit para la Correcaminata Solidaria Dar Salud. Fechas y ubicaciones disponibles.";
 ---
 
-<Layout title={`${titulo} | Corre Caminata DSC`} description={descripcion}>
-	<Header ctaLink={ctaLink} />
+<Layout title={`${titulo} | Correcaminata Dar Salud`} description={descripcion}>
+	<Header />
 
 	<main class="retiro-kit">
-		<div class="container">
-			<h1 class="retiro-kit__titulo">{titulo}</h1>
+		<div class="container retiro-kit__contenido">
+			<p class="retiro-kit__kicker">Correcaminata Solidaria</p>
+			<h1 class="retiro-kit__titulo">Retiro de kit</h1>
 			<p class="retiro-kit__subtitulo">
 				{retiroKitProximamente
 					? "Muy pronto vamos a publicar las fechas y los lugares para retirar tu kit."
-					: "Retirá tu kit en cualquiera de las siguientes fechas y ubicaciones"}
+					: "Retirá tu kit en cualquiera de las siguientes fechas y ubicaciones."}
 			</p>
 
-			<!-- Tarjetas de fechas y lugares (edición 2026: 1) Paseo Aldrey, 2) Dar Salud Casa Central).
-			     Ocultas mientras retiroKitProximamente sea true (src/config.ts). Al reactivar, actualizar fechas y horarios. -->
 			{!retiroKitProximamente && (
 				<div class="retiro-kit__cards">
-					<article class="kit-card">
-						<div class="kit-card__header">
-							<svg class="kit-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-								<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-								<line x1="16" y1="2" x2="16" y2="6"></line>
-								<line x1="8" y1="2" x2="8" y2="6"></line>
-								<line x1="3" y1="10" x2="21" y2="10"></line>
-							</svg>
-							<span class="kit-card__date">Lunes 2 de Febrero</span>
-						</div>
-						<div class="kit-card__body">
-							<div class="kit-card__time">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-									<circle cx="12" cy="12" r="10"></circle>
-									<polyline points="12 6 12 12 16 14"></polyline>
-								</svg>
-								<span>18:00 hs</span>
+					{puntosDeRetiro.map((punto) => (
+						<article class="kit-card">
+							<div class="kit-card__header">
+								<Icon name="calendar" size={28} />
+								<span class="kit-card__date">{punto.fecha}</span>
 							</div>
-							<div class="kit-card__location">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-									<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-									<circle cx="12" cy="10" r="3"></circle>
-								</svg>
-								<div>
-									<strong>Centro Cultural Paseo Aldrey</strong>
-									<span class="kit-card__address">Sarmiento 2601, Mar del Plata</span>
+							<div class="kit-card__body">
+								<div class="kit-card__fila">
+									<Icon name="clock" size={20} />
+									<span>{punto.horario}</span>
+								</div>
+								<div class="kit-card__fila">
+									<Icon name="map-pin" size={20} />
+									<div class="kit-card__lugar">
+										<strong>{punto.lugar}</strong>
+										<span>{punto.direccion}</span>
+									</div>
 								</div>
 							</div>
-						</div>
-					</article>
-
-					<article class="kit-card kit-card--highlight">
-						<div class="kit-card__header">
-							<svg class="kit-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-								<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-								<line x1="16" y1="2" x2="16" y2="6"></line>
-								<line x1="8" y1="2" x2="8" y2="6"></line>
-								<line x1="3" y1="10" x2="21" y2="10"></line>
-							</svg>
-							<span class="kit-card__date">3, 4 y 5 de Febrero</span>
-						</div>
-						<div class="kit-card__body">
-							<div class="kit-card__time">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-									<circle cx="12" cy="12" r="10"></circle>
-									<polyline points="12 6 12 12 16 14"></polyline>
-								</svg>
-								<span>10:00 a 16:00 hs</span>
-							</div>
-							<div class="kit-card__location">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-									<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-									<circle cx="12" cy="10" r="3"></circle>
-								</svg>
-								<div>
-									<strong>Dar Salud Casa Central</strong>
-									<span class="kit-card__address">La Rioja 2371, Mar del Plata</span>
-								</div>
-							</div>
-						</div>
-					</article>
+						</article>
+					))}
 				</div>
 			)}
 
-			<div class="retiro-kit__info">
-				<div class="info-item">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
-						<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-						<polyline points="22 4 12 14.01 9 11.01"></polyline>
-					</svg>
+			<ul class="retiro-kit__info" role="list">
+				<li>
+					<Icon name="check-circle" />
 					<span>Presentá el QR de inscripción que recibiste en tu correo electrónico</span>
-				</div>
-				<div class="info-item">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
-						<path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"></path>
-					</svg>
+				</li>
+				<li>
+					<Icon name="shirt" />
 					<span>Incluye remera oficial y dorsal</span>
-				</div>
-			</div>
+				</li>
+			</ul>
 
-			<a href="/" class="retiro-kit__back">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-					<line x1="19" y1="12" x2="5" y2="12"></line>
-					<polyline points="12 19 5 12 12 5"></polyline>
-				</svg>
+			<a href="/" class="btn btn--ghost retiro-kit__back">
+				<Icon name="arrow-left" />
 				Volver al inicio
 			</a>
 		</div>
 	</main>
 
-	<div class="footer-wrapper">
-		<Footer ctaLink={ctaLink} />
-	</div>
+	<Footer />
 </Layout>
 
 <style>
 	.retiro-kit {
-		padding-top: calc(60px + var(--spacing-xl));
-		padding-bottom: var(--spacing-xl);
 		min-height: 100vh;
-		background: linear-gradient(180deg, var(--color-light) 0%, var(--color-white) 100%);
+		background: var(--color-brand-soft);
+	}
+
+	.retiro-kit__contenido {
+		padding-block: var(--section-y);
+		text-align: center;
+	}
+
+	.retiro-kit__kicker {
+		margin-bottom: var(--spacing-xs);
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--color-navy);
+		opacity: 0.75;
 	}
 
 	.retiro-kit__titulo {
-		text-align: center;
-		font-size: clamp(1.75rem, 5vw, 2.5rem);
-		font-weight: 800;
-		color: var(--color-secondary);
-		margin-bottom: var(--spacing-xs);
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--text-h2);
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
 	}
 
 	.retiro-kit__subtitulo {
-		text-align: center;
-		font-size: clamp(0.95rem, 2.5vw, 1.1rem);
-		color: var(--color-gray);
-		margin-bottom: var(--spacing-xl);
+		max-width: 36rem;
+		margin: var(--spacing-sm) auto var(--spacing-xl);
+		font-size: var(--text-lg);
+		color: var(--color-muted);
 	}
 
 	.retiro-kit__cards {
@@ -153,9 +131,10 @@ const descripcion = retiroKitProximamente
 		gap: var(--spacing-md);
 		max-width: 600px;
 		margin: 0 auto var(--spacing-xl);
+		text-align: left;
 	}
 
-	/* Kit Card */
+	/* Tarjeta de punto de retiro */
 	.kit-card {
 		background: var(--color-white);
 		border-radius: var(--radius-lg);
@@ -174,143 +153,92 @@ const descripcion = retiroKitProximamente
 		align-items: center;
 		gap: var(--spacing-sm);
 		padding: var(--spacing-md);
-		background: var(--color-secondary);
+		background: var(--color-navy);
 		color: var(--color-white);
 	}
 
-	.kit-card--highlight .kit-card__header {
-		background: var(--color-secondary);
-	}
-
-	.kit-card__icon {
-		width: 28px;
-		height: 28px;
+	.kit-card__header svg {
 		flex-shrink: 0;
+		color: var(--color-brand);
 	}
 
 	.kit-card__date {
-		font-size: 1.1rem;
-		font-weight: 700;
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 	}
 
 	.kit-card__body {
-		padding: var(--spacing-md);
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-sm);
+		padding: var(--spacing-md);
 	}
 
-	.kit-card__time,
-	.kit-card__location {
+	.kit-card__fila {
 		display: flex;
 		align-items: flex-start;
 		gap: var(--spacing-sm);
-		color: var(--color-dark);
-	}
-
-	.kit-card__time svg,
-	.kit-card__location svg {
-		flex-shrink: 0;
-		color: var(--color-primary);
-		margin-top: 2px;
-	}
-
-	.kit-card__time span {
-		font-size: 1rem;
 		font-weight: 600;
 	}
 
-	.kit-card__location div {
+	.kit-card__fila svg {
+		flex-shrink: 0;
+		margin-top: 2px;
+		color: var(--color-brand-deep);
+	}
+
+	.kit-card__lugar {
 		display: flex;
 		flex-direction: column;
 	}
 
-	.kit-card__location strong {
-		font-size: 1rem;
-		font-weight: 700;
-		color: var(--color-secondary);
+	.kit-card__lugar strong {
+		color: var(--color-navy);
 	}
 
-	.kit-card__address {
-		font-size: 0.9rem;
-		color: var(--color-gray);
-		margin-top: 2px;
+	.kit-card__lugar span {
+		font-size: var(--text-sm);
+		font-weight: 400;
+		color: var(--color-muted);
 	}
 
-	/* Info Items */
+	/* Requisitos */
 	.retiro-kit__info {
+		list-style: none;
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-sm);
-		max-width: 400px;
+		max-width: 420px;
 		margin: 0 auto var(--spacing-xl);
 		padding: var(--spacing-md);
-		background: var(--color-light);
-		border-radius: var(--radius-md);
+		background: var(--color-white);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-md);
+		text-align: left;
 	}
 
-	.info-item {
+	.retiro-kit__info li {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		color: var(--color-dark);
+		font-weight: 600;
+		color: var(--color-navy);
 	}
 
-	.info-item svg {
+	.retiro-kit__info svg {
 		flex-shrink: 0;
-		color: var(--color-pet);
+		color: var(--color-brand-deep);
 	}
 
-	.info-item span {
-		font-size: 0.95rem;
-		font-weight: 500;
-	}
-
-	/* Back Link */
 	.retiro-kit__back {
 		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--spacing-xs);
 		width: fit-content;
 		margin: 0 auto;
-		padding: var(--spacing-sm) var(--spacing-lg);
-		background: transparent;
-		color: var(--color-secondary);
-		font-size: 1rem;
-		font-weight: 600;
-		border: 2px solid var(--color-secondary);
-		border-radius: var(--radius-full);
-		transition: background var(--transition-fast), color var(--transition-fast);
 	}
 
-	.retiro-kit__back:hover {
-		background: var(--color-secondary);
-		color: var(--color-white);
-	}
-
-	/* Separador antes del footer */
-	.retiro-kit::after {
-		content: '';
-		display: block;
-		width: 100%;
-		margin-top: var(--spacing-xl);
-		border-bottom: 2px solid rgba(107, 114, 128, 0.3);
-	}
-
-	/* Footer más cercano a la línea solo en esta vista */
-	.footer-wrapper :global(footer) {
-		padding-top: var(--spacing-xs) !important;
-		border-top: none;
-	}
-
-	/* Desktop */
 	@media (min-width: 768px) {
-		.retiro-kit {
-			padding-top: calc(80px + var(--spacing-2xl));
-			padding-bottom: var(--spacing-2xl);
-		}
-
 		.retiro-kit__cards {
 			flex-direction: row;
 			max-width: 800px;
@@ -323,8 +251,8 @@ const descripcion = retiroKitProximamente
 		.retiro-kit__info {
 			flex-direction: row;
 			justify-content: center;
-			max-width: 600px;
 			gap: var(--spacing-xl);
+			max-width: 680px;
 		}
 	}
 </style>

@@ -1,0 +1,77 @@
+---
+/**
+ * Encabezado de sección: kicker opcional, título en la tipografía display y las barras
+ * diagonales que usan las piezas de la campaña como subrayado.
+ */
+interface Props {
+	titulo: string;
+	kicker?: string;
+	align?: "left" | "center";
+	/** "claro" para fondos oscuros: texto blanco y barras aqua. */
+	tono?: "oscuro" | "claro";
+	class?: string;
+}
+
+// ...rest reenvía el atributo de scope de Astro para que los estilos del componente padre apliquen.
+const { titulo, kicker, align = "left", tono = "oscuro", class: className, ...rest } = Astro.props;
+---
+
+<div
+	class:list={["section-title", { "section-title--center": align === "center", "section-title--claro": tono === "claro" }, className]}
+	{...rest}
+>
+	{kicker && <p class="section-title__kicker">{kicker}</p>}
+	<h2 class="section-title__titulo">{titulo}</h2>
+	<span class="section-title__slashes" aria-hidden="true"></span>
+</div>
+
+<style>
+	.section-title {
+		margin-bottom: var(--spacing-lg);
+		color: var(--color-navy);
+	}
+
+	.section-title--center {
+		text-align: center;
+	}
+
+	.section-title__kicker {
+		margin-bottom: var(--spacing-xs);
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		opacity: 0.75;
+	}
+
+	.section-title__titulo {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--text-h2);
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+		text-wrap: balance;
+		color: inherit;
+	}
+
+	.section-title__slashes {
+		display: block;
+		width: 64px;
+		height: 8px;
+		margin-top: var(--spacing-sm);
+		background: repeating-linear-gradient(-60deg, currentColor 0 5px, transparent 5px 11px);
+	}
+
+	.section-title--center .section-title__slashes {
+		margin-inline: auto;
+	}
+
+	.section-title--claro {
+		color: var(--color-white);
+	}
+
+	.section-title--claro .section-title__slashes {
+		color: var(--color-brand);
+	}
+</style>

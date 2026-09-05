@@ -75,8 +75,11 @@ charla o sacar de acá si preferís llevarlos por separado.
    Infantil e Interzonal?
 7. **Recaudación.** Hoy la sección muestra un mensaje en lugar del contador. ¿Cuándo empieza a
    informar montos e inscriptos, y quién los pasa? Se cargan a mano.
-8. **Versiones para celular.** Pedir al diseñador el banner y la pieza "Próximamente tus fotos"
-   en formato vertical con texto más grande: en celular el texto de las piezas actuales queda
-   muy chico para leer.
-9. **Fotos del evento.** Después de la correcaminata, el link a la carpeta de fotos para
-   reactivar "Busca tus fotos".
+8. **Versiones para celular.** Desde el 5-sep-2026 el hero muestra fecha, lugar y distancia en
+   texto, así que ya no es urgente. Si el diseñador entrega una versión vertical del banner con
+   texto más grande, se puede sumar como imagen alternativa para celular.
+9. **Logos de sponsors.** Los actuales (2026) vienen con fondo gris y pesan 4-5 MB cada uno; el sitio
+   los reduce en el build y disimula el fondo, pero para 2027 conviene pedirlos con fondo transparente
+   (PNG o SVG).
+10. **Fotos del evento.** Después de la correcaminata, el link a la carpeta de fotos para
+   activar "Busca tus fotos" (`fotosUrl` en `src/config.ts`; la sección no se muestra hasta entonces).

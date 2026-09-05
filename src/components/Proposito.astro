@@ -1,0 +1,131 @@
+---
+import { evento } from '../config';
+import SectionTitle from './SectionTitle.astro';
+import Icon from './Icon.astro';
+---
+
+<section class="proposito" id="proposito">
+	<div class="container proposito__grid">
+		<div class="proposito__texto" data-reveal>
+			<SectionTitle kicker="Movimiento + Bienestar + Prevención" titulo="Moverse, chequearse, respirar" />
+			<p>
+				Transformamos una mañana frente al mar en un encuentro de bienestar, comunidad y prevención accesible para todas las personas. No es una competencia: es un espacio para moverse, chequearse, respirar y disfrutar en comunidad.
+			</p>
+			<p>
+				Un evento pensado para toda la familia, incluidas las mascotas. Creemos que la salud se construye antes del consultorio: en movimiento. Por eso proponemos una mañana que integra <strong>movimiento, bienestar y prevención</strong>.
+			</p>
+		</div>
+
+		<aside class="proposito__card" data-reveal style="--reveal-delay: 1">
+			<div class="proposito__icono">
+				<Icon name="heart" size={28} />
+			</div>
+			<h3>Propósito benéfico</h3>
+			<p>
+				Todo lo recaudado a través de las inscripciones será destinado a la <strong>{evento.beneficiario}</strong>.
+			</p>
+			<p>
+				Cada participante no solo vive una jornada de bienestar, sino que también contribuye al fortalecimiento de dos instituciones fundamentales para nuestra comunidad.
+			</p>
+		</aside>
+	</div>
+</section>
+
+<style>
+	.proposito {
+		padding: var(--section-y) 0;
+		background: var(--color-white);
+	}
+
+	.proposito__grid {
+		display: grid;
+		gap: var(--spacing-xl);
+	}
+
+	.proposito__texto p {
+		max-width: 58ch;
+		margin-bottom: var(--spacing-md);
+		font-size: var(--text-lg);
+		line-height: 1.75;
+	}
+
+	.proposito__texto p:last-child {
+		margin-bottom: 0;
+	}
+
+	.proposito__texto strong {
+		color: var(--color-navy);
+	}
+
+	/* Tarjeta de propósito benéfico */
+	.proposito__card {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		padding: var(--spacing-xl);
+		background: var(--color-navy);
+		color: var(--color-white);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-lg);
+	}
+
+	.proposito__card::after {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		right: -40px;
+		bottom: -40px;
+		width: 200px;
+		height: 200px;
+		background-image: radial-gradient(circle, rgba(0, 240, 236, 0.35) 1.5px, transparent 1.8px);
+		background-size: 16px 16px;
+		-webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
+		mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
+		pointer-events: none;
+	}
+
+	.proposito__icono {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 56px;
+		height: 56px;
+		margin-bottom: var(--spacing-md);
+		background: var(--color-brand);
+		color: var(--color-navy);
+		border-radius: var(--radius-full);
+	}
+
+	.proposito__card h3 {
+		margin-bottom: var(--spacing-sm);
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 2rem;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		color: var(--color-white);
+	}
+
+	.proposito__card p {
+		margin-bottom: var(--spacing-sm);
+		line-height: 1.7;
+		opacity: 0.9;
+	}
+
+	.proposito__card p:last-child {
+		margin-bottom: 0;
+	}
+
+	.proposito__card strong {
+		color: var(--color-brand);
+	}
+
+	@media (min-width: 768px) {
+		.proposito__grid {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+			gap: var(--spacing-2xl);
+			align-items: center;
+		}
+	}
+</style>

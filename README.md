@@ -1,46 +1,52 @@
-# Astro Starter Kit: Basics
+# Landing Correcaminata Solidaria Dar Salud
+
+Sitio de una página para la correcaminata solidaria de Dar Salud en Mar del Plata.
+Astro 5, sin frameworks de UI: HTML, CSS con variables y algo de JavaScript por componente.
+
+Producción: [correcaminata-darsalud.com.ar](https://correcaminata-darsalud.com.ar), en Cloudflare Pages.
+
+## Comandos
+
+Se ejecutan desde una terminal de Windows en esta carpeta (Node 22 y pnpm instalados ahí).
 
 ```sh
-pnpm create astro@latest -- --template basics
+pnpm install    # dependencias
+pnpm dev        # servidor local en http://localhost:4321
+pnpm build      # genera el sitio en ./dist/ (optimiza las imágenes de src/assets)
+pnpm preview    # sirve ./dist/ para revisarlo antes de publicar
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Publicar: `pnpm build` y después `npx wrangler pages deploy dist`.
 
-## 🚀 Project Structure
+## Dónde se edita cada cosa
 
-Inside of your Astro project, you'll see the following folders and files:
+| Qué | Dónde |
+|---|---|
+| Fecha, lugar, distancia, beneficiario | `src/config.ts` (`evento`) |
+| Link de inscripción | `src/config.ts` (`inscripcionUrl`) |
+| Contador de recaudación e inscriptos (la sección aparece con valores > 0) | `src/config.ts` (`recaudacion`) |
+| Carpeta de fotos (activa la sección "Busca tus fotos") | `src/config.ts` (`fotosUrl`) |
+| Pausa o activación de "Retiro de kit" | `src/config.ts` (`retiroKitProximamente`) |
+| Puntos de retiro de kit | `src/pages/retiro-kit.astro` (`puntosDeRetiro`) |
+| Teléfono, sitio y redes de Dar Salud | `src/config.ts` (`darSalud`) |
+| Sponsors (nombres y logos) | `src/components/Sponsors.astro` y `src/assets/sponsors/` |
+| Piezas gráficas (banner, circuito, remera, Zona Pet, fotos) | `src/assets/piezas/` |
+| Orden de las secciones | `src/pages/index.astro` |
+| Colores, tipografía, espaciado, botones | `src/layouts/Layout.astro` |
+| Íconos | `src/components/Icon.astro` |
+
+## Estructura
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+├── config.ts             Datos del evento, links, contadores y flags
+├── assets/
+│   ├── piezas/           Piezas de la campaña (Astro genera WebP y srcset en el build)
+│   └── sponsors/         Logos de sponsors
+├── layouts/Layout.astro  Documento HTML, metadatos, Open Graph y estilos globales
+├── pages/                index.astro (home) y retiro-kit.astro
+└── components/           Una sección por archivo, más MediaFrame (imágenes), Icon (SVG) y SectionTitle
+public/                   Solo logo y favicon (todo se publica tal cual)
+imagenes-archivo/         Piezas reemplazadas o descartadas (no se publica, ver su README)
+pendientes-antonella.md   Temas a confirmar con la clienta
 ```
-
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

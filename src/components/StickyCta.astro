@@ -1,0 +1,84 @@
+---
+import { evento, inscripcionUrl } from '../config';
+---
+
+<!-- Barra de inscripción fija al pie, solo en celular: aparece cuando el botón del hero ya quedó arriba -->
+<div class="sticky-cta" data-visible="false">
+	<div class="container sticky-cta__inner">
+		<p class="sticky-cta__texto">
+			<strong>{evento.distancia} · {evento.fechaCorta}</strong>
+			<span>{evento.lugar}, {evento.ciudad}</span>
+		</p>
+		<a href={inscripcionUrl} class="btn btn--aqua">Inscribirme</a>
+	</div>
+</div>
+
+<script>
+	const barra = document.querySelector<HTMLElement>('.sticky-cta');
+	const disparador = document.getElementById('hero-cta');
+
+	if (barra && disparador) {
+		new IntersectionObserver(([entry]) => {
+			barra.dataset.visible = String(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+		}).observe(disparador);
+	}
+</script>
+
+<style>
+	.sticky-cta {
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 80;
+		padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+		background: rgba(6, 19, 64, 0.96);
+		color: var(--color-white);
+		box-shadow: 0 -8px 24px rgba(10, 31, 90, 0.2);
+		transform: translateY(100%);
+		transition: transform var(--transition-base);
+	}
+
+	.sticky-cta[data-visible="true"] {
+		transform: none;
+	}
+
+	.sticky-cta__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-sm);
+	}
+
+	.sticky-cta__texto {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		line-height: 1.25;
+	}
+
+	.sticky-cta__texto strong {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 1.375rem;
+		letter-spacing: 0.04em;
+	}
+
+	.sticky-cta__texto span {
+		font-size: 0.8125rem;
+		opacity: 0.8;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.sticky-cta .btn {
+		flex-shrink: 0;
+	}
+
+	@media (min-width: 768px) {
+		.sticky-cta {
+			display: none;
+		}
+	}
+</style>

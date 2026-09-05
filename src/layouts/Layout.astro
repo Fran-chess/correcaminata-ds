@@ -1,68 +1,106 @@
 ---
+import { getImage } from 'astro:assets';
+import { evento } from '../config';
+import ogSource from '../assets/piezas/banner.jpg';
+
 interface Props {
 	title?: string;
 	description?: string;
 }
 
 const {
-	title = "Corre Caminata DSC | 08 FEB - Mar del Plata",
-	description = "La Salud Nos Mueve. Sumate a la corre caminata 4K de Dar Salud. Inscripción simbólica y accesible. ¡Pet Friendly!"
+	title = `${evento.nombre} ${evento.distancia} | ${evento.fechaCorta} · ${evento.ciudad}`,
+	description = `La salud nos mueve. Sumate a la Correcaminata Solidaria ${evento.distancia} de Dar Salud: ${evento.fechaTexto}, ${evento.lugar}, ${evento.ciudad}. Inscripción simbólica y accesible. ¡Pet friendly!`
 } = Astro.props;
+
+// Imagen para compartir (WhatsApp, redes): la pieza del banner a 1200px de ancho.
+const og = await getImage({ src: ogSource, width: 1200, format: 'jpg' });
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(og.src, Astro.site).href;
 ---
 
 <!doctype html>
 <html lang="es">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#00F0EC" />
 		<link rel="icon" type="image/png" href="/icon-192x192.png" />
+		<link rel="canonical" href={canonical} />
 		<meta name="description" content={description} />
 		<meta name="generator" content={Astro.generator} />
 
-		<!-- Open Graph -->
+		<!-- Open Graph / Twitter -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={evento.nombre} />
+		<meta property="og:locale" content="es_AR" />
+		<meta property="og:url" content={canonical} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:type" content="website" />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content={String(og.attributes.width)} />
+		<meta property="og:image:height" content={String(og.attributes.height)} />
+		<meta name="twitter:card" content="summary_large_image" />
 
-		<!-- Fonts -->
+		<!-- Fonts: Bebas Neue para títulos (condensada, como la tipografía de las piezas), Montserrat para el resto -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
 
 		<title>{title}</title>
+		<slot name="head" />
+
+		<!-- Marca que hay JS antes del primer render: las animaciones de aparición solo se activan con esta clase -->
+		<script is:inline>document.documentElement.classList.add('js');</script>
 	</head>
 	<body>
 		<slot />
 	</body>
 </html>
 
+<script>
+	// Aparición de bloques al hacer scroll ([data-reveal]). Sin JS o con reduced-motion se muestra todo de entrada.
+	const bloques = document.querySelectorAll('[data-reveal]');
+	const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (sinMovimiento || !('IntersectionObserver' in window)) {
+		bloques.forEach((el) => el.classList.add('is-visible'));
+	} else {
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				entry.target.classList.add('is-visible');
+				observer.unobserve(entry.target);
+			}
+		}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+		bloques.forEach((el) => observer.observe(el));
+	}
+</script>
+
 <style is:global>
 	:root {
-		/* Colores principales */
-		--color-primary: #00B5F0;        /* Celeste Medio - fondos suaves, enlaces, detalles */
-		--color-primary-dark: #0095C8;   /* Celeste oscuro */
-		--color-secondary: #003A92;      /* Azul Intenso - encabezados, botones principales, fondos oscuros */
-		--color-secondary-light: #0050B3;/* Azul Intenso más claro para hover */
-
-		/* Colores secundarios (bloques pequeños) */
-		--color-accent: #F8C33D;         /* Amarillo */
-		--color-accent-secondary: #ECB7F4; /* Lila/Rosa */
-
-		/* Neutros */
+		/* Marca (campaña 2027): el aqua de las piezas y el azul marino de su tipografía */
+		--color-brand: #00F0EC;
+		--color-brand-deep: #00CFCB;     /* aqua más oscuro: hover del botón aqua, subrayados */
+		--color-brand-soft: #E7FDFC;     /* aqua muy claro: fondos alternos, íconos */
+		--color-navy: #0A1F5A;           /* tinta: títulos, botones, fondos oscuros */
+		--color-navy-light: #14338C;     /* hover de botones y links */
+		--color-navy-deep: #061340;      /* footer, menú y barra fija */
 		--color-white: #FFFFFF;
-		--color-light: #F5F9FC;
-		--color-gray: #6B7280;
-		--color-dark: #1F2937;
-
-		/* Especiales - Zona Pet */
-		--color-pet: #00D7C2;            /* Verde Salud */
-		--color-pet-dark: #00B5A3;       /* Verde Salud oscuro */
-
-		/* Marca - aqua del logo Dar Salud (logo-cropped.svg). Acentos sobre fondos oscuros. */
-		--color-aqua: #00EDCF;
+		--color-surface: #F6FBFB;        /* blanco apenas entonado */
+		--color-text: #1E2A55;           /* cuerpo de texto */
+		--color-muted: #5A6688;          /* texto secundario */
+		--color-line: rgba(10, 31, 90, 0.12);
+		--color-tile: #D9D9D9;           /* baldosa de sponsors (ver Sponsors.astro) */
 
 		/* Tipografía */
-		--font-family: 'Montserrat', system-ui, sans-serif;
+		--font-body: 'Montserrat', system-ui, sans-serif;
+		--font-display: 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
+		--text-sm: 0.875rem;
+		--text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+		--text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+		--text-h2: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+		--text-h1: clamp(3rem, 2rem + 5.5vw, 6rem);
 
 		/* Espaciado */
 		--spacing-xs: 0.5rem;
@@ -71,21 +109,31 @@ const {
 		--spacing-lg: 2rem;
 		--spacing-xl: 3rem;
 		--spacing-2xl: 4rem;
+		--section-y: clamp(3.5rem, 4vw + 2rem, 6.5rem);
 
 		/* Bordes */
-		--radius-sm: 0.5rem;
 		--radius-md: 1rem;
 		--radius-lg: 1.5rem;
+		--radius-xl: 2rem;
 		--radius-full: 9999px;
 
-		/* Sombras */
-		--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-		--shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-		--shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+		/* Sombras (entonadas con el azul marino) */
+		--shadow-md: 0 8px 24px rgba(10, 31, 90, 0.10);
+		--shadow-lg: 0 20px 50px rgba(10, 31, 90, 0.16);
 
-		/* Transiciones */
-		--transition-fast: 150ms ease;
-		--transition-base: 250ms ease;
+		/* Movimiento */
+		--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+		--transition-fast: 160ms ease;
+		--transition-base: 300ms var(--ease-out);
+
+		/* Layout. El header es fijo: main y las anclas se desplazan con este valor. */
+		--header-height: 64px;
+	}
+
+	@media (min-width: 768px) {
+		:root {
+			--header-height: 80px;
+		}
 	}
 
 	*, *::before, *::after {
@@ -93,23 +141,31 @@ const {
 	}
 
 	html {
-		overflow-x: hidden;
 		scroll-behavior: smooth;
 	}
 
 	body {
-		overflow-x: hidden;
 		margin: 0;
-		padding: 0;
-		width: 100%;
 		min-height: 100vh;
-		font-family: var(--font-family);
+		/* Red de seguridad contra desbordes horizontales. clip no crea un contenedor de scroll
+		   (a diferencia de hidden), así que no rompe position: sticky. */
+		overflow-x: clip;
+		font-family: var(--font-body);
 		font-size: 16px;
 		line-height: 1.6;
-		color: var(--color-dark);
+		color: var(--color-text);
 		background-color: var(--color-white);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+	}
+
+	main {
+		padding-top: var(--header-height);
+	}
+
+	/* Las anclas del menú (#circuito, #zona-pet...) no quedan tapadas por el header fijo */
+	[id] {
+		scroll-margin-top: calc(var(--header-height) + var(--spacing-sm));
 	}
 
 	img {
@@ -127,10 +183,48 @@ const {
 		margin: 0;
 		line-height: 1.2;
 		font-weight: 700;
+		color: var(--color-navy);
 	}
 
 	p {
 		margin: 0;
+	}
+
+	/* Foco visible para navegación por teclado. Las secciones oscuras o aqua lo ajustan localmente. */
+	:focus-visible {
+		outline: 3px solid var(--color-navy);
+		outline-offset: 3px;
+	}
+
+	/* Aparición al hacer scroll: cada [data-reveal] entra desde abajo cuando se ve (script en este layout).
+	   --reveal-delay escalona los bloques de una misma sección. */
+	.js [data-reveal] {
+		opacity: 0;
+		transform: translateY(22px);
+		transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+		transition-delay: calc(var(--reveal-delay, 0) * 90ms);
+	}
+
+	.js [data-reveal].is-visible {
+		opacity: 1;
+		transform: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		*, *::before, *::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+
+		.js [data-reveal] {
+			opacity: 1;
+			transform: none;
+		}
 	}
 
 	/* Utilidades */
@@ -155,16 +249,93 @@ const {
 	}
 
 	/*
-	 * Marco de imagen responsive. Compartido por Banner y BuscaFotos; ImageSection
-	 * puede adoptarlo cuando lleguen las imágenes oficiales.
-	 * Fija la proporción del bloque por breakpoint y recorta la imagen con object-fit.
-	 *
-	 * Uso: <div class="media-frame" style="--ratio: 4/3; --ratio-md: 16/9; --ratio-lg: 2/1; --focus: center 70%">
+	 * Botón. Un solo estilo para todos los CTAs del sitio.
+	 *   .btn          relleno azul marino (acción principal sobre fondos claros o aqua)
+	 *   .btn--aqua    relleno aqua (acción principal sobre fondos azules)
+	 *   .btn--ghost   contorno (acción secundaria)
+	 *   .btn--lg      más grande (hero)
+	 *   .btn--block   ancho completo
+	 */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-xs);
+		min-height: 48px;
+		padding: 0.75rem 1.75rem;
+		background: var(--color-navy);
+		color: var(--color-white);
+		font: inherit;
+		font-weight: 700;
+		line-height: 1.2;
+		text-align: center;
+		border: 2px solid var(--color-navy);
+		border-radius: var(--radius-full);
+		box-shadow: 0 6px 18px rgba(10, 31, 90, 0.18);
+		cursor: pointer;
+		transition: background var(--transition-fast), border-color var(--transition-fast),
+			color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+	}
+
+	.btn:hover {
+		background: var(--color-navy-light);
+		border-color: var(--color-navy-light);
+		transform: translateY(-2px);
+		box-shadow: 0 10px 24px rgba(10, 31, 90, 0.24);
+	}
+
+	.btn:active {
+		transform: translateY(0);
+	}
+
+	.btn svg {
+		width: 1.25em;
+		height: 1.25em;
+		flex-shrink: 0;
+	}
+
+	.btn--aqua {
+		background: var(--color-brand);
+		border-color: var(--color-brand);
+		color: var(--color-navy);
+		box-shadow: 0 6px 18px rgba(0, 207, 203, 0.35);
+	}
+
+	.btn--aqua:hover {
+		background: var(--color-brand-deep);
+		border-color: var(--color-brand-deep);
+		color: var(--color-navy);
+	}
+
+	.btn--ghost {
+		background: transparent;
+		color: var(--color-navy);
+		box-shadow: none;
+	}
+
+	.btn--ghost:hover {
+		background: var(--color-navy);
+		border-color: var(--color-navy);
+		color: var(--color-white);
+	}
+
+	.btn--lg {
+		min-height: 56px;
+		padding: 1rem 2.25rem;
+		font-size: 1.0625rem;
+	}
+
+	.btn--block {
+		width: 100%;
+	}
+
+	/*
+	 * Marco de imagen responsive. Lo usa el componente MediaFrame (Hero, Circuito, Inscripción,
+	 * ZonaPet y BuscaFotos). Fija la proporción del bloque por breakpoint y recorta con object-fit.
 	 *   --ratio     proporción base (celular). "auto" = alto natural de la imagen.
-	 *   --ratio-md  proporción desde 768px (tablet). Si no se define, hereda --ratio.
-	 *   --ratio-lg  proporción desde 1024px (desktop). Si no se define, hereda --ratio-md.
+	 *   --ratio-md  desde 768px (tablet). Si no se define, hereda --ratio.
+	 *   --ratio-lg  desde 1024px (desktop). Si no se define, hereda --ratio-md.
 	 *   --focus     punto de interés del recorte (object-position). Por defecto, centro.
-	 * Los breakpoints son los mismos que usa el resto del sitio (768 / 1024).
 	 */
 	.media-frame {
 		--ratio: auto;

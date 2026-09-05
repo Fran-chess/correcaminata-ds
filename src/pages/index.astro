@@ -1,143 +1,84 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
-import Banner from '../components/Banner.astro';
-import Recaudacion from '../components/Recaudacion.astro';
+import Hero from '../components/Hero.astro';
 import BuscaFotos from '../components/BuscaFotos.astro';
-import TextoPrincipal from '../components/TextoPrincipal.astro';
-import ImageSection from '../components/ImageSection.astro';
-import ZonaPet from '../components/ZonaPet.astro';
+import Proposito from '../components/Proposito.astro';
+import Recaudacion from '../components/Recaudacion.astro';
+import Circuito from '../components/Circuito.astro';
 import Inscripcion from '../components/Inscripcion.astro';
+import ZonaPet from '../components/ZonaPet.astro';
 import Sponsors from '../components/Sponsors.astro';
 import InstagramBanner from '../components/InstagramBanner.astro';
+import StickyCta from '../components/StickyCta.astro';
 import Footer from '../components/Footer.astro';
+import { darSalud, evento, fotosUrl, inscripcionUrl, recaudacion } from '../config';
 
-// ============================================
-// CONFIGURACIÓN - Actualizar según sea necesario
-// ============================================
+// Datos del evento, links y contadores: src/config.ts
+const eventoIniciado = recaudacion.monto > 0 || recaudacion.inscriptos > 0;
 
-// Link de inscripción - REEMPLAZAR con el link oficial
-const ctaLink = "https://www.masentrada.app/events/correcaminata-solidaria-dar-salud?referred_by=da427937-1d66-4a1b-a522-2efa9c4513b1";
-
-// Pausa de "Retiro de kit" (header, footer y página): ver src/config.ts
-
-// Recaudación - ACTUALIZAR MANUALMENTE (no hay API)
-// Mientras el evento no haya comenzado, dejar ambos en 0:
-// la sección muestra un mensaje en lugar del contador.
-const montoRecaudado = 0;
-const inscriptos = 0;
-
-// ============================================
+// Datos estructurados del evento (Google, WhatsApp): https://schema.org/SportsEvent
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "SportsEvent",
+	name: `${evento.nombre} ${evento.distancia}`,
+	description: `Corré o caminá ${evento.distancia} frente al mar en ${evento.ciudad}, en familia y con tu mascota, a beneficio de la ${evento.beneficiario}.`,
+	startDate: evento.fecha,
+	eventStatus: "https://schema.org/EventScheduled",
+	eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+	url: Astro.site?.href,
+	location: {
+		"@type": "Place",
+		name: evento.lugar,
+		address: {
+			"@type": "PostalAddress",
+			streetAddress: evento.direccion,
+			addressLocality: evento.ciudad,
+			addressRegion: "Buenos Aires",
+			addressCountry: "AR",
+		},
+	},
+	organizer: { "@type": "Organization", name: "Dar Salud", url: darSalud.sitio },
+	offers: { "@type": "Offer", url: inscripcionUrl, availability: "https://schema.org/InStock" },
+};
 ---
 
 <Layout>
-	<Header ctaLink={ctaLink} />
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</Fragment>
+
+	<Header />
 
 	<main>
-		<!-- 1. Banner principal. Cuando exista la versión vertical para celular: imageSrcMobile="/banner-mobile.jpg" -->
-		<Banner imageSrc="/banner.jpg" />
+		<!-- 1. Hero: texto con fecha, lugar y CTA + la pieza oficial del banner -->
+		<Hero />
 
-		<!-- CTA mobile: visible solo en mobile, entre banner y recaudación -->
-		<div class="mobile-cta">
-			<a href={ctaLink} class="mobile-cta__button">
-				Inscribirme ahora
-			</a>
-		</div>
-
-		<!-- Instagram banner ticker -->
+		<!-- 2. Instagram: banda azul debajo del hero, para que las redes se vean apenas se entra -->
 		<InstagramBanner />
 
-		<!-- 2. Contador de recaudación (hardcoded) -->
-		<Recaudacion
-			montoRecaudado={montoRecaudado}
-			inscriptos={inscriptos}
-		/>
+		<!-- 3. Busca tus fotos: aparece cuando hay carpeta de fotos (fotosUrl en config.ts) -->
+		{fotosUrl && <BuscaFotos linkFotos={fotosUrl} />}
 
-		<!-- 3. Busca tus fotos. Pieza 4:3 mostrada completa. Después del evento, agregar linkFotos="..." con la carpeta de fotos.
-		     Cuando exista la versión vertical para celular: imageSrcMobile="/tusFotosAca-mobile.jpg" -->
-		<BuscaFotos
-			imageSrc="/tusFotosAca.jpg"
-			imageAlt="Próximamente tus fotos acá. Después del evento vas a poder encontrar y descargar tus fotos."
-		/>
+		<!-- 4. Qué es la correcaminata + propósito benéfico -->
+		<Proposito />
 
-		<!-- 4. Texto principal: La salud nos mueve + Propósito -->
-		<TextoPrincipal />
+		<!-- 5. Contador de recaudación: aparece cuando hay valores cargados (config.ts) -->
+		{eventoIniciado && <Recaudacion />}
 
-		<!-- 5. Imagen gente corriendo -->
-		<ImageSection
-			imageSrc="/gente_corriendo.jpg"
-			imageAlt="Participantes de la Correcaminata Dar Salud"
-			placeholderText="Gente corriendo"
-		/>
+		<!-- 6. Circuito: salida, retome y la pieza del recorrido -->
+		<Circuito />
 
-		<!-- 6. Imagen circuito. Pieza 16:9; en desktop se recorta a 2:1 (solo quita margen superior e inferior). -->
-		<ImageSection
-			id="circuito"
-			imageSrc="/circuito.jpg"
-			imageAlt="Circuito de la Correcaminata 4K: salida y largada en Plaza España (Av. Libertad y la Costa), retome en Av. Constitución. Domingo 31 de enero de 2027"
-			placeholderText="Imagen Circuito"
-			imageWidth={1600}
-			imageHeight={900}
-			aspectRatio="16/9"
-			aspectRatioDesktop="2/1"
-		/>
+		<!-- 7. Qué incluye la inscripción + la pieza de la remera -->
+		<Inscripcion />
 
-		<!-- 7. Imagen remeras. Pieza 4:3 con el contenido a todo el lienzo: se muestra completa, sin recorte. -->
-		<ImageSection
-			imageSrc="/remeras.jpg"
-			imageAlt="Camiseta oficial de la Correcaminata 4K 2027: dorso con los logos de los sponsors y frente con DarSalud y Prevención Salud. Inscribite 4K"
-			placeholderText="Imagen Remeras"
-			imageWidth={1448}
-			imageHeight={1086}
-			aspectRatio="4/3"
-		/>
+		<!-- 8. Zona Pet. ctaOverlay={false} apaga el botón superpuesto cuando llegue la pieza sin el botón dibujado -->
+		<ZonaPet />
 
-		<!-- 8. Zona Pet. La gráfica y su proporción están como defaults del componente; se pueden sobreescribir con props.
-		     ctaLink alimenta el botón real que tapa el botón dibujado en la pieza (ctaOverlay={false} lo desactiva). -->
-		<ZonaPet ctaLink={ctaLink} />
-
-		<!-- 9. Qué incluye la inscripción -->
-		<Inscripcion ctaLink={ctaLink} />
-
-		<!-- 10. Sponsors (pendiente diseño) -->
+		<!-- 9. Sponsors -->
 		<Sponsors />
 	</main>
 
-	<Footer ctaLink={ctaLink} />
+	<StickyCta />
+	<Footer />
 </Layout>
-
-<style>
-	.mobile-cta {
-		display: flex;
-		justify-content: center;
-		padding: 0 var(--spacing-md) var(--spacing-sm);
-		background: var(--color-white);
-	}
-
-	.mobile-cta__button {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--spacing-sm);
-		width: 100%;
-		max-width: 300px;
-		padding: var(--spacing-sm) var(--spacing-lg);
-		background: var(--color-secondary);
-		color: var(--color-white);
-		font-size: 1rem;
-		font-weight: 700;
-		border-radius: var(--radius-full);
-		transition: background var(--transition-fast), transform var(--transition-fast);
-	}
-
-	.mobile-cta__button:hover {
-		background: var(--color-secondary-light);
-		transform: translateY(-2px);
-	}
-
-	@media (min-width: 768px) {
-		.mobile-cta {
-			display: none;
-		}
-	}
-</style>

@@ -1,160 +1,110 @@
 ---
-interface Props {
-	ctaLink?: string;
-}
+import { evento, inscripcionUrl } from '../config';
+import MediaFrame from './MediaFrame.astro';
+import SectionTitle from './SectionTitle.astro';
+import Icon from './Icon.astro';
+import remeras from '../assets/piezas/remeras.jpg';
 
-const { ctaLink = "#" } = Astro.props;
+const incluye = [
+	{ icon: "shirt", label: "Remera oficial" },
+	{ icon: "bib", label: "Dorsal" },
+	{ icon: "hydration", label: "Hidratación" },
+	{ icon: "award", label: "Sorteos" },
+] as const;
 ---
 
-<section class="inscripcion" id="que-incluye">
-	<div class="container">
-		<h2 class="inscripcion__titulo">¿Qué incluye tu inscripción?</h2>
+<section class="inscripcion" id="inscripcion">
+	<div class="container inscripcion__grid">
+		<div class="inscripcion__contenido" data-reveal>
+			<SectionTitle kicker="Inscripción simbólica y accesible" titulo="¿Qué incluye tu inscripción?" />
 
-		<div class="inscripcion__items">
-			<div class="inscripcion__item">
-				<svg class="item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-					<path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"></path>
-				</svg>
-				<span>Remera oficial</span>
-			</div>
+			<ul class="inscripcion__items" role="list">
+				{incluye.map(({ icon, label }) => (
+					<li class="inscripcion__item">
+						<span class="item__icono"><Icon name={icon} size={22} /></span>
+						<span>{label}</span>
+					</li>
+				))}
+			</ul>
 
-			<div class="inscripcion__item">
-				<svg class="item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-					<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-					<line x1="12" y1="8" x2="12" y2="16"></line>
-					<line x1="8" y1="12" x2="16" y2="12"></line>
-				</svg>
-				<span>Dorsal</span>
-			</div>
-
-			<div class="inscripcion__item">
-				<svg class="item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-					<path d="M6 10V22H18V10"></path>
-					<path d="M6 10L8 2H16L18 10"></path>
-					<path d="M9 2V5"></path>
-					<path d="M15 2V5"></path>
-					<path d="M6 14H18"></path>
-				</svg>
-				<span>Hidratación</span>
-			</div>
-
-			<div class="inscripcion__item">
-				<svg class="item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-					<circle cx="12" cy="8" r="6"></circle>
-					<path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"></path>
-				</svg>
-				<span>Sorteos</span>
-			</div>
+			<a href={inscripcionUrl} class="btn btn--lg">
+				Inscribirme ahora
+				<Icon name="arrow-right" />
+			</a>
 		</div>
 
-		<a href={ctaLink} class="inscripcion__cta">
-			Inscribirme ahora
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-				<line x1="5" y1="12" x2="19" y2="12"></line>
-				<polyline points="12 5 19 12 12 19"></polyline>
-			</svg>
-		</a>
+		<!-- Pieza 4:3 con el contenido a todo el lienzo: se muestra completa, sin recorte -->
+		<MediaFrame
+			class="inscripcion__pieza"
+			src={remeras}
+			alt={`Camiseta oficial de la Correcaminata ${evento.distancia} ${evento.edicion}: dorso con los logos de los sponsors y frente con DarSalud y Prevención Salud.`}
+			ratio="4/3"
+			sizes="(min-width: 1200px) 560px, (min-width: 1024px) 48vw, calc(100vw - 3rem)"
+			data-reveal
+			style="--reveal-delay: 1"
+		/>
 	</div>
 </section>
 
 <style>
 	.inscripcion {
-		display: block;
-		padding: var(--spacing-xl) 0;
+		padding: var(--section-y) 0;
 		background: var(--color-white);
-		width: 100%;
-		overflow-x: hidden;
-		position: relative;
-		z-index: 1;
 	}
 
-	.inscripcion__titulo {
-		text-align: center;
-		font-size: clamp(1.5rem, 4vw, 2rem);
-		font-weight: 800;
-		color: var(--color-secondary);
-		margin-bottom: var(--spacing-lg);
+	.inscripcion__grid {
+		display: grid;
+		gap: var(--spacing-xl);
 	}
 
 	.inscripcion__items {
+		list-style: none;
+		margin: 0 0 var(--spacing-lg);
+		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--spacing-sm);
-		width: 100%;
-		max-width: 100%;
-		margin: 0 auto var(--spacing-xl);
-		box-sizing: border-box;
 	}
 
 	.inscripcion__item {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: var(--spacing-xs);
-		padding: var(--spacing-md);
-		background: var(--color-light);
+		gap: var(--spacing-sm);
+		padding: var(--spacing-sm) var(--spacing-md);
+		background: var(--color-surface);
+		border: 1px solid var(--color-line);
 		border-radius: var(--radius-md);
-		text-align: center;
-		min-width: 0;
-		box-sizing: border-box;
-	}
-
-	.item__icon {
-		width: 40px;
-		height: 40px;
-		color: var(--color-primary);
-	}
-
-	.inscripcion__item span {
-		font-size: 0.95rem;
 		font-weight: 600;
-		color: var(--color-dark);
+		color: var(--color-navy);
 	}
 
-	.inscripcion__cta {
-		display: none;
+	.item__icono {
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--spacing-sm);
-		width: 100%;
-		max-width: 300px;
-		margin: 0 auto;
-		padding: var(--spacing-sm) var(--spacing-lg);
-		background: var(--color-secondary);
-		color: var(--color-white);
-		font-size: 1rem;
-		font-weight: 700;
+		flex-shrink: 0;
+		width: 44px;
+		height: 44px;
+		background: var(--color-brand-soft);
+		color: var(--color-navy);
 		border-radius: var(--radius-full);
-		transition: background var(--transition-fast), transform var(--transition-fast);
 	}
 
-	.inscripcion__cta:hover {
-		background: var(--color-secondary-light);
-		transform: translateY(-2px);
+	.inscripcion__pieza {
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-lg);
 	}
 
-	@media (min-width: 768px) {
-		.inscripcion {
-			padding: var(--spacing-2xl) 0;
-		}
-
+	@media (min-width: 480px) {
 		.inscripcion__items {
-			grid-template-columns: repeat(4, 1fr);
-			max-width: 700px;
-			gap: var(--spacing-md);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
+	}
 
-		.item__icon {
-			width: 48px;
-			height: 48px;
-		}
-
-		.inscripcion__item span {
-			font-size: 1rem;
-		}
-
-		.inscripcion__cta {
-			display: flex;
+	@media (min-width: 1024px) {
+		.inscripcion__grid {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: var(--spacing-2xl);
+			align-items: center;
 		}
 	}
 </style>

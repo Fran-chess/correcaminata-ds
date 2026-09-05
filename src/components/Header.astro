@@ -1,76 +1,82 @@
 ---
-import { retiroKitProximamente } from '../config';
+import { inscripcionUrl, retiroKitProximamente } from '../config';
 
-interface Props {
-	ctaLink?: string;
-}
-
-const { ctaLink = "#inscripcion" } = Astro.props;
+const enlaces = [
+	{ href: "/#circuito", label: "Circuito" },
+	{ href: "/#inscripcion", label: "Qué incluye" },
+	{ href: "/#zona-pet", label: "Zona Pet" },
+	{ href: "/#sponsors", label: "Sponsors" },
+];
 ---
 
-<header class="header">
-	<div class="header__container">
-		<!-- Burger button (izquierda) -->
-		<button class="header__burger" aria-label="Abrir menú" aria-expanded="false">
-			<span class="burger__line"></span>
-			<span class="burger__line"></span>
-			<span class="burger__line"></span>
-		</button>
-
-		<!-- Logo (centro en desktop, derecha en mobile) -->
+<header class="header" data-scrolled="false">
+	<div class="container header__bar">
 		<a href="/" class="header__logo">
-			<img src="/logo-cropped.svg" alt="Dar Salud" class="logo__image" />
+			<img src="/logo-cropped.svg" alt="Dar Salud" width="152" height="44" />
 		</a>
 
-		<!-- CTAs (solo desktop) -->
-		<div class="header__ctas">
-			<a href="/retiro-kit" class:list={["header__cta", "header__cta--ghost", { "header__cta--con-nota": retiroKitProximamente }]}>
-				Retiro de kit
-				{retiroKitProximamente && <small class="header__cta-nota">(Próximamente)</small>}
-			</a>
-			<a href={ctaLink} class="header__cta">
-				Inscribirme
-			</a>
-		</div>
-	</div>
+		<!-- Un solo nav: fila de links en desktop, panel a pantalla completa en celular y tablet -->
+		<nav class="header__nav" id="menu-principal" aria-label="Menú principal" data-open="false">
+			<ul class="header__lista" role="list">
+				{enlaces.map(({ href, label }) => (
+					<li><a href={href} class="header__link">{label}</a></li>
+				))}
+				<li class:list={{ "solo-movil": retiroKitProximamente }}>
+					<a href="/retiro-kit" class="header__link">
+						Retiro de kit
+						{retiroKitProximamente && <small>Próximamente</small>}
+					</a>
+				</li>
+			</ul>
+			<a href={inscripcionUrl} class="btn header__cta">Inscribirme</a>
+		</nav>
 
-	<!-- Menú -->
-	<nav class="header__menu" aria-hidden="true">
-		<ul class="menu__list">
-			<li><a href="/#circuito" class="menu__link">Circuito</a></li>
-			<li><a href="/#zona-pet" class="menu__link">Zona Pet</a></li>
-			<li><a href="/#que-incluye" class="menu__link">Qué incluye</a></li>
-			<li>
-				<a href={ctaLink} class="menu__link menu__link--cta">
-					Inscribirme
-				</a>
-			</li>
-			<li>
-				<a href="/retiro-kit" class="menu__link menu__link--cta menu__link--ghost">
-					Retiro de kit{retiroKitProximamente && " (Próximamente)"}
-				</a>
-			</li>
-		</ul>
-	</nav>
+		<button class="header__burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+			<span class="burger__linea"></span>
+			<span class="burger__linea"></span>
+			<span class="burger__linea"></span>
+		</button>
+	</div>
 </header>
 
 <script>
-	const burger = document.querySelector('.header__burger');
-	const menu = document.querySelector('.header__menu');
-	const menuLinks = document.querySelectorAll('.menu__link');
+	const header = document.querySelector<HTMLElement>('.header');
+	const burger = document.querySelector<HTMLButtonElement>('.header__burger');
+	const nav = document.querySelector<HTMLElement>('.header__nav');
+	const esPanel = window.matchMedia('(max-width: 1023px)');
 
-	burger?.addEventListener('click', () => {
-		const isExpanded = burger.getAttribute('aria-expanded') === 'true';
-		burger.setAttribute('aria-expanded', (!isExpanded).toString());
-		menu?.setAttribute('aria-hidden', isExpanded.toString());
-	});
+	if (header && burger && nav) {
+		const isOpen = () => nav.dataset.open === 'true';
 
-	menuLinks.forEach(link => {
-		link.addEventListener('click', () => {
-			burger?.setAttribute('aria-expanded', 'false');
-			menu?.setAttribute('aria-hidden', 'true');
+		const setOpen = (open: boolean) => {
+			nav.dataset.open = String(open);
+			burger.setAttribute('aria-expanded', String(open));
+			burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+			// El panel tapa toda la página: se bloquea el scroll de fondo mientras está abierto
+			document.body.style.overflow = open ? 'hidden' : '';
+		};
+
+		burger.addEventListener('click', () => setOpen(!isOpen()));
+
+		nav.querySelectorAll('a').forEach((link) => {
+			link.addEventListener('click', () => { if (esPanel.matches) setOpen(false); });
 		});
-	});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && isOpen()) {
+				setOpen(false);
+				burger.focus();
+			}
+		});
+
+		// Si se agranda la ventana con el panel abierto, se cierra para no dejar el scroll bloqueado
+		esPanel.addEventListener('change', () => { if (!esPanel.matches && isOpen()) setOpen(false); });
+
+		// Sombra del header solo cuando la página está desplazada
+		const onScroll = () => { header.dataset.scrolled = String(window.scrollY > 4); };
+		window.addEventListener('scroll', onScroll, { passive: true });
+		onScroll();
+	}
 </script>
 
 <style>
@@ -78,222 +84,228 @@ const { ctaLink = "#inscripcion" } = Astro.props;
 		position: fixed;
 		top: 0;
 		left: 0;
-		width: 100%;
+		right: 0;
 		z-index: 100;
-		background: var(--color-white);
-		box-shadow: var(--shadow-sm);
-		overflow: hidden;
+		background: rgba(255, 255, 255, 0.96);
+		transition: box-shadow var(--transition-fast);
 	}
 
-	.header__container {
-		position: relative;
+	.header[data-scrolled="true"] {
+		box-shadow: 0 6px 24px rgba(10, 31, 90, 0.10);
+	}
+
+	.header__bar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		width: 100%;
-		max-width: 100%;
-		height: 60px;
-		padding: 0 16px;
+		gap: var(--spacing-md);
+		height: var(--header-height);
 	}
 
-	/* Burger button */
+	.header__logo {
+		display: flex;
+		align-items: center;
+	}
+
+	.header__logo img {
+		height: 44px;
+		width: auto;
+	}
+
+	/* Panel de menú (celular y tablet) */
+	.header__nav {
+		position: fixed;
+		top: var(--header-height);
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 90;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-xl);
+		padding: var(--spacing-xl) var(--spacing-md) calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+		overflow-y: auto;
+		background: var(--color-navy-deep);
+		color: var(--color-white);
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(-12px);
+		transition: opacity var(--transition-base), transform var(--transition-base), visibility 0s 300ms;
+	}
+
+	.header__nav[data-open="true"] {
+		visibility: visible;
+		opacity: 1;
+		transform: none;
+		transition: opacity var(--transition-base), transform var(--transition-base), visibility 0s;
+	}
+
+	.header__lista {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+	}
+
+	.header__link {
+		display: inline-block;
+		font-family: var(--font-display);
+		font-size: clamp(2.25rem, 8vw, 3rem);
+		line-height: 1;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		color: var(--color-white);
+		transition: color var(--transition-fast);
+	}
+
+	.header__link:hover {
+		color: var(--color-brand);
+	}
+
+	.header__link small {
+		display: block;
+		margin-top: 0.25rem;
+		font-family: var(--font-body);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		text-transform: none;
+		opacity: 0.7;
+	}
+
+	.header__nav :focus-visible {
+		outline-color: var(--color-brand);
+	}
+
+	/* Burger */
 	.header__burger {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		gap: 5px;
-		width: 36px;
-		height: 36px;
-		padding: 8px;
+		width: 44px;
+		height: 44px;
+		padding: 10px;
+		margin-right: -10px;
 		background: transparent;
-		border: none;
+		border: 0;
 		cursor: pointer;
 	}
 
-	.burger__line {
+	.burger__linea {
 		display: block;
 		width: 100%;
 		height: 2px;
-		background: var(--color-dark);
+		background: var(--color-navy);
 		border-radius: 2px;
 		transition: transform var(--transition-fast), opacity var(--transition-fast);
 	}
 
-	.header__burger[aria-expanded="true"] .burger__line:nth-child(1) {
+	.header__burger[aria-expanded="true"] .burger__linea:nth-child(1) {
 		transform: translateY(7px) rotate(45deg);
 	}
 
-	.header__burger[aria-expanded="true"] .burger__line:nth-child(2) {
+	.header__burger[aria-expanded="true"] .burger__linea:nth-child(2) {
 		opacity: 0;
 	}
 
-	.header__burger[aria-expanded="true"] .burger__line:nth-child(3) {
+	.header__burger[aria-expanded="true"] .burger__linea:nth-child(3) {
 		transform: translateY(-7px) rotate(-45deg);
 	}
 
-	/* Logo - centrado en mobile */
-	.header__logo {
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-		display: flex;
-		align-items: center;
-	}
-
-	.logo__image {
-		height: 40px;
-		width: auto;
-	}
-
-	/* CTAs - oculto en mobile */
-	.header__ctas {
-		display: none;
-	}
-
-	.header__cta {
-		display: inline-block;
-	}
-
-	/* Menú */
-	.header__menu {
-		position: fixed;
-		top: 60px;
-		left: 0;
-		width: 100%;
-		bottom: 0;
-		background: var(--color-white);
-		padding: var(--spacing-lg);
-		display: none;
-	}
-
-	.header__menu[aria-hidden="false"] {
-		display: block;
-	}
-
-	.menu__list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-xs);
-	}
-
-	.menu__link {
-		display: block;
-		padding: var(--spacing-sm) 0;
-		font-size: 1.1rem;
-		font-weight: 600;
-		color: var(--color-dark);
-		border-bottom: 1px solid var(--color-light);
-		transition: color var(--transition-fast);
-	}
-
-	.menu__link:hover {
-		color: var(--color-primary);
-	}
-
-	.menu__link--cta {
-		margin-top: var(--spacing-sm);
-		padding: var(--spacing-sm) var(--spacing-lg);
-		background: var(--color-secondary);
-		color: var(--color-white);
-		text-align: center;
-		border: none;
-		border-radius: var(--radius-full);
-	}
-
-	.menu__link--cta:hover {
-		background: var(--color-secondary-light);
-		color: var(--color-white);
-	}
-
-	/* Ghost button en menú móvil */
-	.menu__link--ghost {
-		margin-top: var(--spacing-xs);
-		background: transparent;
-		color: var(--color-secondary);
-		border: 2px solid var(--color-secondary);
-	}
-
-	.menu__link--ghost:hover {
-		background: var(--color-secondary);
-		color: var(--color-white);
-	}
-
-	/* Desktop */
-	@media (min-width: 768px) {
-		.header__container {
-			height: 80px;
-			padding: 0 var(--spacing-xl);
-		}
-
-		/* Logo centrado en desktop */
-		.header__logo {
-			position: absolute;
-			left: 50%;
-			top: 50%;
-			transform: translate(-50%, -50%);
-		}
-
-		.logo__image {
-			height: 60px;
-		}
-
-		/* CTAs visibles en desktop */
-		.header__ctas {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-		}
-
+	/* En el panel, el CTA es aqua, ancho completo y va al pie */
+	@media (max-width: 1023px) {
 		.header__cta {
-			padding: 12px 28px;
-			background: var(--color-secondary);
-			color: var(--color-white);
-			font-size: 1rem;
-			font-weight: 700;
-			border-radius: var(--radius-full);
-			transition: all var(--transition-fast);
-			border: 2px solid var(--color-secondary);
+			margin-top: auto;
+			width: 100%;
+			min-height: 56px;
+			font-size: 1.0625rem;
+			background: var(--color-brand);
+			border-color: var(--color-brand);
+			color: var(--color-navy);
+			box-shadow: none;
 		}
 
 		.header__cta:hover {
-			background: var(--color-secondary-light);
-			border-color: var(--color-secondary-light);
+			background: var(--color-brand-deep);
+			border-color: var(--color-brand-deep);
+			color: var(--color-navy);
+		}
+	}
+
+	@media (min-width: 768px) {
+		.header__logo img {
+			height: 52px;
+		}
+	}
+
+	/* Desktop: links en fila y CTA a la derecha */
+	@media (min-width: 1024px) {
+		.header__nav {
+			position: static;
+			flex-direction: row;
+			align-items: center;
+			gap: var(--spacing-lg);
+			margin-left: auto;
+			padding: 0;
+			overflow: visible;
+			background: none;
+			color: inherit;
+			visibility: visible;
+			opacity: 1;
+			transform: none;
+			transition: none;
 		}
 
-		/* Ghost button */
-		.header__cta--ghost {
-			background: transparent;
-			color: var(--color-secondary);
+		.header__lista {
+			flex-direction: row;
+			gap: var(--spacing-md);
 		}
 
-		.header__cta--ghost:hover {
-			background: var(--color-secondary);
-			color: var(--color-white);
-		}
-
-		/* Nota "(Próximamente)" como segunda línea, para no ensanchar el botón ni pisar el logo */
-		.header__cta--con-nota {
-			padding: 7px 22px;
-			text-align: center;
-			line-height: 1.15;
-		}
-
-		.header__cta-nota {
-			display: block;
-			font-size: 0.7rem;
+		.header__link {
+			position: relative;
+			padding: 0.25rem 0;
+			font-family: var(--font-body);
+			font-size: 0.9375rem;
 			font-weight: 600;
-			opacity: 0.85;
-			margin-top: 2px;
+			letter-spacing: 0;
+			text-transform: none;
+			color: var(--color-navy);
 		}
 
-		.header__menu {
-			top: 80px;
-			width: 320px;
-			box-shadow: var(--shadow-lg);
+		.header__link::after {
+			content: "";
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: -2px;
+			height: 2px;
+			background: var(--color-brand-deep);
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform var(--transition-base);
+		}
+
+		.header__link:hover {
+			color: var(--color-navy);
+		}
+
+		.header__link:hover::after {
+			transform: scaleX(1);
+		}
+
+		.header__nav :focus-visible {
+			outline-color: var(--color-navy);
+		}
+
+		.solo-movil {
+			display: none;
+		}
+
+		.header__burger {
+			display: none;
 		}
 	}
 </style>
