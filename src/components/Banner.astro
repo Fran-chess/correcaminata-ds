@@ -1,18 +1,52 @@
 ---
 interface Props {
 	imageSrc?: string;
+	// Versión vertical para celular (opcional). Cuando exista, pasarla desde index.astro.
+	imageSrcMobile?: string;
 	imageAlt?: string;
+	// Dimensiones reales del archivo: evitan el salto de layout mientras carga.
+	imageWidth?: number;
+	imageHeight?: number;
+	// Proporción del bloque por breakpoint (ver .media-frame en Layout.astro).
+	// "auto" = alto natural. En desktop se recorta a 12:5 (2.4:1) para que el banner
+	// no supere ~800px de alto en pantallas grandes; el recorte solo quita margen decorativo.
+	aspectRatio?: string;
+	aspectRatioTablet?: string;
+	aspectRatioDesktop?: string;
+	focus?: string;
 }
 
 const {
 	imageSrc,
-	imageAlt = "Correcaminata Dar Salud - 08 Febrero 2026"
+	imageSrcMobile,
+	imageAlt = "Correcaminata Solidaria Dar Salud 4K. Domingo 31 de enero de 2027. Punto de encuentro: Plaza España, Mar del Plata",
+	imageWidth = 1600,
+	imageHeight = 750,
+	aspectRatio = "auto",
+	aspectRatioTablet = "auto",
+	aspectRatioDesktop = "12/5",
+	focus = "center"
 } = Astro.props;
+
+const frameStyle = `--ratio: ${aspectRatio}; --ratio-md: ${aspectRatioTablet}; --ratio-lg: ${aspectRatioDesktop}; --focus: ${focus};`;
 ---
 
 <section class="banner">
 	{imageSrc ? (
-		<img src={imageSrc} alt={imageAlt} class="banner__image" />
+		<div class="media-frame" style={frameStyle}>
+			<picture>
+				{imageSrcMobile && <source media="(max-width: 767px)" srcset={imageSrcMobile} />}
+				<img
+					src={imageSrc}
+					alt={imageAlt}
+					class="banner__image"
+					width={imageWidth}
+					height={imageHeight}
+					fetchpriority="high"
+					decoding="async"
+				/>
+			</picture>
+		</div>
 	) : (
 		<div class="banner__placeholder">
 			<div class="banner__placeholder-content">
@@ -37,12 +71,6 @@ const {
 			margin-top: 70px;
 			margin-bottom: 0;
 		}
-	}
-
-	.banner__image {
-		width: 100%;
-		height: auto;
-		display: block;
 	}
 
 	.banner__placeholder {

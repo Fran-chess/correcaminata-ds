@@ -1,20 +1,60 @@
 ---
 interface Props {
 	imageSrc?: string;
+	// Versión vertical para celular (opcional). Cuando exista, pasarla desde index.astro.
+	imageSrcMobile?: string;
+	imageAlt?: string;
+	// Dimensiones reales del archivo: evitan el salto de layout mientras carga.
+	imageWidth?: number;
+	imageHeight?: number;
+	// Proporción del bloque por breakpoint (ver .media-frame en Layout.astro).
+	// La pieza se muestra completa (4:3) en todos los tamaños: la cámara y su sombra llegan
+	// casi al borde inferior y cualquier recorte apaisado las corta. Si más adelante se quiere
+	// recortar en desktop, pasar aspectRatioDesktop y focus desde index.astro.
+	aspectRatio?: string;
+	aspectRatioTablet?: string;
+	aspectRatioDesktop?: string;
+	focus?: string;
+	// Sin linkFotos (antes del evento) la imagen se muestra sin enlace
 	linkFotos?: string;
 }
 
 const {
 	imageSrc,
-	linkFotos = "#"
+	imageSrcMobile,
+	imageAlt = "Busca tus fotos de la correcaminata",
+	imageWidth = 1448,
+	imageHeight = 1086,
+	aspectRatio = "4/3",
+	aspectRatioTablet = "4/3",
+	aspectRatioDesktop = "4/3",
+	focus = "center",
+	linkFotos
 } = Astro.props;
+
+const Wrapper = linkFotos ? "a" : "div";
+const wrapperAttrs = linkFotos ? { href: linkFotos, target: "_blank", rel: "noopener" } : {};
+const frameStyle = `--ratio: ${aspectRatio}; --ratio-md: ${aspectRatioTablet}; --ratio-lg: ${aspectRatioDesktop}; --focus: ${focus};`;
 ---
 
 <section class="busca-fotos">
 	<div class="container">
-		<a href={linkFotos} class="busca-fotos__link" target="_blank" rel="noopener">
+		<Wrapper class="busca-fotos__link" {...wrapperAttrs}>
 			{imageSrc ? (
-				<img src={imageSrc} alt="Busca tus fotos de la correcaminata" class="busca-fotos__image" />
+				<div class="media-frame" style={frameStyle}>
+					<picture>
+						{imageSrcMobile && <source media="(max-width: 767px)" srcset={imageSrcMobile} />}
+						<img
+							src={imageSrc}
+							alt={imageAlt}
+							class="busca-fotos__image"
+							width={imageWidth}
+							height={imageHeight}
+							loading="lazy"
+							decoding="async"
+						/>
+					</picture>
+				</div>
 			) : (
 				<div class="busca-fotos__placeholder">
 					<svg class="placeholder__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -26,7 +66,7 @@ const {
 					<span class="placeholder__note">Imagen pendiente de diseño</span>
 				</div>
 			)}
-		</a>
+		</Wrapper>
 	</div>
 </section>
 
@@ -45,14 +85,8 @@ const {
 		box-shadow: var(--shadow-md);
 	}
 
-	.busca-fotos__link:hover {
+	a.busca-fotos__link:hover {
 		opacity: 0.9;
-	}
-
-	.busca-fotos__image {
-		width: 100%;
-		height: auto;
-		display: block;
 	}
 
 	.busca-fotos__placeholder {

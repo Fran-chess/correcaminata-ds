@@ -58,6 +58,9 @@ const {
 		--color-pet: #00D7C2;            /* Verde Salud */
 		--color-pet-dark: #00B5A3;       /* Verde Salud oscuro */
 
+		/* Marca - aqua del logo Dar Salud (logo-cropped.svg). Acentos sobre fondos oscuros. */
+		--color-aqua: #00EDCF;
+
 		/* Tipografía */
 		--font-family: 'Montserrat', system-ui, sans-serif;
 
@@ -149,5 +152,50 @@ const {
 		clip: rect(0, 0, 0, 0);
 		white-space: nowrap;
 		border: 0;
+	}
+
+	/*
+	 * Marco de imagen responsive. Compartido por Banner y BuscaFotos; ImageSection
+	 * puede adoptarlo cuando lleguen las imágenes oficiales.
+	 * Fija la proporción del bloque por breakpoint y recorta la imagen con object-fit.
+	 *
+	 * Uso: <div class="media-frame" style="--ratio: 4/3; --ratio-md: 16/9; --ratio-lg: 2/1; --focus: center 70%">
+	 *   --ratio     proporción base (celular). "auto" = alto natural de la imagen.
+	 *   --ratio-md  proporción desde 768px (tablet). Si no se define, hereda --ratio.
+	 *   --ratio-lg  proporción desde 1024px (desktop). Si no se define, hereda --ratio-md.
+	 *   --focus     punto de interés del recorte (object-position). Por defecto, centro.
+	 * Los breakpoints son los mismos que usa el resto del sitio (768 / 1024).
+	 */
+	.media-frame {
+		--ratio: auto;
+		--focus: center;
+		position: relative;
+		width: 100%;
+		aspect-ratio: var(--ratio);
+		overflow: hidden;
+	}
+
+	.media-frame > picture,
+	.media-frame img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.media-frame img {
+		object-fit: cover;
+		object-position: var(--focus);
+	}
+
+	@media (min-width: 768px) {
+		.media-frame {
+			aspect-ratio: var(--ratio-md, var(--ratio));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.media-frame {
+			aspect-ratio: var(--ratio-lg, var(--ratio-md, var(--ratio)));
+		}
 	}
 </style>

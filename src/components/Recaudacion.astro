@@ -1,6 +1,7 @@
 ---
 interface Props {
-	// Valores hardcodeados - actualizar manualmente
+	// Valores hardcodeados - actualizar manualmente.
+	// Con ambos en 0 la sección muestra el mensaje previo al evento en lugar del contador.
 	montoRecaudado?: number;
 	inscriptos?: number;
 }
@@ -9,50 +10,73 @@ const {
 	montoRecaudado = 0,
 	inscriptos = 0
 } = Astro.props;
+
+const eventoIniciado = montoRecaudado > 0 || inscriptos > 0;
 ---
 
 <section class="recaudacion">
 	<div class="container">
-		<span class="recaudacion__label">Llevamos recaudado</span>
+		{eventoIniciado ? (
+			<Fragment>
+				<span class="recaudacion__label">Llevamos recaudado</span>
 
-		<div class="recaudacion__stats">
-			<!-- Monto -->
-			<div class="stat">
-				<div class="stat__icon">
-					<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-						<line x1="12" y1="1" x2="12" y2="23"></line>
-						<path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-					</svg>
+				<div class="recaudacion__stats">
+					<div class="stat">
+						<div class="stat__icon">
+							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<line x1="12" y1="1" x2="12" y2="23"></line>
+								<path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+							</svg>
+						</div>
+						<span class="stat__value" data-target={montoRecaudado} data-prefix="$">
+							$0
+						</span>
+						<span class="stat__label">recaudados</span>
+					</div>
+
+					<div class="recaudacion__divider"></div>
+
+					<div class="stat">
+						<div class="stat__icon">
+							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+								<circle cx="9" cy="7" r="4"></circle>
+								<path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+								<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+							</svg>
+						</div>
+						<span class="stat__value" data-target={inscriptos} data-prefix="">
+							0
+						</span>
+						<span class="stat__label">inscriptos</span>
+					</div>
 				</div>
-				<span class="stat__value" data-target={montoRecaudado} data-prefix="$">
-					$0
-				</span>
-				<span class="stat__label">recaudados</span>
-			</div>
 
-			<!-- Separador -->
-			<div class="recaudacion__divider"></div>
+				<p class="recaudacion__destino">
+					Destinados a la <strong>Cooperadora de los Hospitales Materno Infantil e Interzonal</strong>
+				</p>
+			</Fragment>
+		) : (
+			<Fragment>
+				<span class="recaudacion__label">Recaudación solidaria</span>
 
-			<!-- Inscriptos -->
-			<div class="stat">
-				<div class="stat__icon">
-					<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-						<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-						<circle cx="9" cy="7" r="4"></circle>
-						<path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-						<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-					</svg>
+				<div class="recaudacion__pendiente">
+					<div class="stat__icon">
+						<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+							<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+						</svg>
+					</div>
+					<h2 class="pendiente__titulo">El contador arranca con las inscripciones</h2>
+					<p class="pendiente__texto">
+						A medida que avancen las inscripciones vas a poder seguir acá cuánto llevamos recaudado y cuántas personas ya se sumaron.
+					</p>
 				</div>
-				<span class="stat__value" data-target={inscriptos} data-prefix="">
-					0
-				</span>
-				<span class="stat__label">inscriptos</span>
-			</div>
-		</div>
 
-		<p class="recaudacion__destino">
-			Destinados a la <strong>Cooperadora de los Hospitales Materno Infantil e Interzonal</strong>
-		</p>
+				<p class="recaudacion__destino">
+					Todo lo recaudado será destinado a la <strong>Cooperadora de los Hospitales Materno Infantil e Interzonal</strong>
+				</p>
+			</Fragment>
+		)}
 	</div>
 </section>
 
@@ -192,6 +216,31 @@ const {
 		font-weight: 600;
 	}
 
+	/* Estado previo al evento: mensaje en lugar del contador */
+	.recaudacion__pendiente {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		max-width: 560px;
+		margin: 0 auto var(--spacing-md);
+	}
+
+	.pendiente__titulo {
+		font-size: clamp(1.5rem, 6vw, 2.25rem);
+		font-weight: 900;
+		color: var(--color-primary);
+		line-height: 1.15;
+		margin-bottom: var(--spacing-sm);
+	}
+
+	.pendiente__texto {
+		font-size: 0.95rem;
+		line-height: 1.7;
+		color: var(--color-white);
+		opacity: 0.85;
+	}
+
 	@media (min-width: 768px) {
 		.recaudacion {
 			padding: var(--spacing-2xl) 0;
@@ -239,6 +288,14 @@ const {
 		.recaudacion__destino {
 			font-size: 1rem;
 			max-width: 500px;
+		}
+
+		.recaudacion__pendiente {
+			margin-bottom: var(--spacing-lg);
+		}
+
+		.pendiente__texto {
+			font-size: 1.05rem;
 		}
 	}
 </style>

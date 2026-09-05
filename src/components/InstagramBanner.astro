@@ -1,0 +1,191 @@
+---
+// Usuario de Instagram de la empresa. La URL y el "@usuario" que se muestra salen de acá.
+const instagramUser = "darsalud.arg";
+const instagramUrl = `https://www.instagram.com/${instagramUser}/`;
+const text = "Seguinos en Instagram";
+// Pares de vagones por vuelta (vagón 1: ícono + "Seguinos en Instagram"; vagón 2: @usuario).
+// El track se duplica para que el desplazamiento sea continuo.
+const repeatCount = 6;
+---
+
+<section class="instagram-banner" aria-label={`Seguinos en Instagram: @${instagramUser}`}>
+  <div class="instagram-banner__track">
+    {Array.from({ length: repeatCount * 2 }).map((_, i) => (
+      <Fragment>
+        <a
+          href={instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="instagram-banner__item"
+          aria-label={i === 0 ? `Seguinos en Instagram: @${instagramUser}` : undefined}
+          aria-hidden={i > 0 ? "true" : undefined}
+          tabindex={i > 0 ? -1 : undefined}
+        >
+          <svg
+            class="instagram-banner__icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            width="20"
+            height="20"
+            aria-hidden="true"
+          >
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+          </svg>
+          <span>{text}</span>
+        </a>
+        <a
+          href={instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="instagram-banner__item instagram-banner__item--user"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          @{instagramUser}
+        </a>
+      </Fragment>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Por qué existe este script: la animación CSS con transform mueve el texto en fracciones de
+  // píxel sobre una capa del compositor; en Windows eso quita el suavizado ClearType y el texto se
+  // ve borroso/pixelado. Acá se mueve el track en píxeles enteros, sobre un fondo opaco, y el
+  // navegador puede seguir dibujando el texto nítido. La animación CSS queda como respaldo sin JS.
+  const banner = document.querySelector<HTMLElement>('.instagram-banner');
+  const track = banner?.querySelector<HTMLElement>('.instagram-banner__track');
+
+  if (banner && track) {
+    const SPEED = 60; // píxeles por segundo
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let x = 0;
+    let half = 0;
+    let last = 0;
+    let raf = 0;
+    let hovered = false;
+    let visible = true;
+
+    const measure = () => {
+      half = track.scrollWidth / 2;
+    };
+
+    const frame = (now: number) => {
+      if (last && !hovered && visible && half > 0) {
+        x -= (SPEED * (now - last)) / 1000;
+        if (-x >= half) x = -((-x) % half);
+        track.style.transform = `translateX(${Math.round(x)}px)`;
+      }
+      last = now;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (raf || reduceMotion.matches) return;
+      track.style.animation = 'none';
+      measure();
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      track.style.transform = '';
+      track.style.animation = '';
+    };
+
+    window.addEventListener('resize', measure);
+    // El ancho real depende de Montserrat, que carga después del primer render
+    document.fonts?.ready.then(measure);
+    banner.addEventListener('mouseenter', () => { hovered = true; });
+    banner.addEventListener('mouseleave', () => { hovered = false; });
+    banner.addEventListener('focusin', () => { hovered = true; });
+    banner.addEventListener('focusout', () => { hovered = false; });
+
+    // No gastar CPU cuando el carrusel no está en pantalla
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+    }).observe(banner);
+
+    reduceMotion.addEventListener('change', () => (reduceMotion.matches ? stop() : start()));
+    start();
+  }
+</script>
+
+<style>
+  .instagram-banner {
+    overflow: hidden;
+    background: var(--color-secondary);
+    padding: 0.75rem 0;
+  }
+
+  .instagram-banner__track {
+    display: flex;
+    width: max-content;
+    /* Fondo opaco igual al de la sección: el navegador conserva el suavizado subpíxel del texto */
+    background: var(--color-secondary);
+    /* Respaldo sin JS: animación CSS (el script la desactiva y mueve el track en píxeles enteros) */
+    animation: ticker 28s linear infinite;
+  }
+
+  .instagram-banner:hover .instagram-banner__track {
+    animation-play-state: paused;
+  }
+
+  .instagram-banner__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 2rem;
+    color: var(--color-white);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .instagram-banner__item:hover {
+    opacity: 0.85;
+  }
+
+  /* Ícono en el aqua de la marca: ata visualmente el vagón del texto con el del usuario */
+  .instagram-banner__icon {
+    flex-shrink: 0;
+    color: var(--color-aqua);
+  }
+
+  /* Vagón del usuario: en minúsculas, como se escribe en Instagram, en el aqua de la marca
+     (contraste 7.7:1 sobre el azul) y apenas más grande que el texto */
+  .instagram-banner__item--user {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-aqua);
+  }
+
+  .instagram-banner__item--user:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @keyframes ticker {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .instagram-banner__track {
+      animation: none;
+    }
+  }
+</style>

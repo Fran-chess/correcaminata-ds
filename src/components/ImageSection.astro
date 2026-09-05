@@ -4,7 +4,16 @@ interface Props {
 	imageSrc?: string;
 	imageAlt: string;
 	placeholderText: string;
+	// Dimensiones reales del archivo (opcional): evitan el salto de layout mientras carga.
+	imageWidth?: number;
+	imageHeight?: number;
+	// Proporción del bloque por breakpoint (ver .media-frame en Layout.astro).
+	// aspectRatio aplica a todos los tamaños; tablet (768px) y desktop (1024px)
+	// la sobreescriben solo si se definen. focus = punto de interés del recorte.
 	aspectRatio?: string;
+	aspectRatioTablet?: string;
+	aspectRatioDesktop?: string;
+	focus?: string;
 }
 
 const {
@@ -12,15 +21,35 @@ const {
 	imageSrc,
 	imageAlt,
 	placeholderText,
-	aspectRatio = "21/9" // Más panorámico por defecto
+	imageWidth,
+	imageHeight,
+	aspectRatio = "21/9", // Más panorámico por defecto
+	aspectRatioTablet,
+	aspectRatioDesktop,
+	focus = "center"
 } = Astro.props;
+
+const frameStyle = [
+	`--ratio: ${aspectRatio}`,
+	aspectRatioTablet && `--ratio-md: ${aspectRatioTablet}`,
+	aspectRatioDesktop && `--ratio-lg: ${aspectRatioDesktop}`,
+	`--focus: ${focus}`
+].filter(Boolean).join("; ") + ";";
 ---
 
 <section class="image-section" id={id}>
 	<div class="container">
-		<div class="image-section__wrapper" style={`aspect-ratio: ${aspectRatio};`}>
+		<div class="image-section__wrapper media-frame" style={frameStyle}>
 			{imageSrc ? (
-				<img src={imageSrc} alt={imageAlt} class="image-section__image" />
+				<img
+					src={imageSrc}
+					alt={imageAlt}
+					class="image-section__image"
+					width={imageWidth}
+					height={imageHeight}
+					loading="lazy"
+					decoding="async"
+				/>
 			) : (
 				<div class="image-section__placeholder">
 					<svg class="placeholder__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -50,14 +79,6 @@ const {
 		border-radius: var(--radius-lg);
 		overflow: hidden;
 		box-shadow: var(--shadow-md);
-	}
-
-	.image-section__image {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center;
-		display: block;
 	}
 
 	.image-section__placeholder {

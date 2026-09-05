@@ -1,4 +1,6 @@
 ---
+import { retiroKitProximamente } from '../config';
+
 interface Props {
 	ctaLink?: string;
 }
@@ -20,10 +22,16 @@ const { ctaLink = "#inscripcion" } = Astro.props;
 			<img src="/logo-cropped.svg" alt="Dar Salud" class="logo__image" />
 		</a>
 
-		<!-- CTA Inscripción (solo desktop) -->
-		<a href={ctaLink} class="header__cta">
-			Inscribirme
-		</a>
+		<!-- CTAs (solo desktop) -->
+		<div class="header__ctas">
+			<a href="/retiro-kit" class:list={["header__cta", "header__cta--ghost", { "header__cta--con-nota": retiroKitProximamente }]}>
+				Retiro de kit
+				{retiroKitProximamente && <small class="header__cta-nota">(Próximamente)</small>}
+			</a>
+			<a href={ctaLink} class="header__cta">
+				Inscribirme
+			</a>
+		</div>
 	</div>
 
 	<!-- Menú -->
@@ -32,10 +40,14 @@ const { ctaLink = "#inscripcion" } = Astro.props;
 			<li><a href="/#circuito" class="menu__link">Circuito</a></li>
 			<li><a href="/#zona-pet" class="menu__link">Zona Pet</a></li>
 			<li><a href="/#que-incluye" class="menu__link">Qué incluye</a></li>
-			<li><a href="/retiro-kit" class="menu__link">Retiro de kit</a></li>
 			<li>
 				<a href={ctaLink} class="menu__link menu__link--cta">
 					Inscribirme
+				</a>
+			</li>
+			<li>
+				<a href="/retiro-kit" class="menu__link menu__link--cta menu__link--ghost">
+					Retiro de kit{retiroKitProximamente && " (Próximamente)"}
 				</a>
 			</li>
 		</ul>
@@ -134,9 +146,13 @@ const { ctaLink = "#inscripcion" } = Astro.props;
 		width: auto;
 	}
 
-	/* CTA - oculto en mobile */
-	.header__cta {
+	/* CTAs - oculto en mobile */
+	.header__ctas {
 		display: none;
+	}
+
+	.header__cta {
+		display: inline-block;
 	}
 
 	/* Menú */
@@ -193,6 +209,19 @@ const { ctaLink = "#inscripcion" } = Astro.props;
 		color: var(--color-white);
 	}
 
+	/* Ghost button en menú móvil */
+	.menu__link--ghost {
+		margin-top: var(--spacing-xs);
+		background: transparent;
+		color: var(--color-secondary);
+		border: 2px solid var(--color-secondary);
+	}
+
+	.menu__link--ghost:hover {
+		background: var(--color-secondary);
+		color: var(--color-white);
+	}
+
 	/* Desktop */
 	@media (min-width: 768px) {
 		.header__container {
@@ -212,20 +241,53 @@ const { ctaLink = "#inscripcion" } = Astro.props;
 			height: 60px;
 		}
 
-		/* CTA visible en desktop */
+		/* CTAs visibles en desktop */
+		.header__ctas {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
 		.header__cta {
-			display: inline-block;
 			padding: 12px 28px;
 			background: var(--color-secondary);
 			color: var(--color-white);
 			font-size: 1rem;
 			font-weight: 700;
 			border-radius: var(--radius-full);
-			transition: background var(--transition-fast);
+			transition: all var(--transition-fast);
+			border: 2px solid var(--color-secondary);
 		}
 
 		.header__cta:hover {
 			background: var(--color-secondary-light);
+			border-color: var(--color-secondary-light);
+		}
+
+		/* Ghost button */
+		.header__cta--ghost {
+			background: transparent;
+			color: var(--color-secondary);
+		}
+
+		.header__cta--ghost:hover {
+			background: var(--color-secondary);
+			color: var(--color-white);
+		}
+
+		/* Nota "(Próximamente)" como segunda línea, para no ensanchar el botón ni pisar el logo */
+		.header__cta--con-nota {
+			padding: 7px 22px;
+			text-align: center;
+			line-height: 1.15;
+		}
+
+		.header__cta-nota {
+			display: block;
+			font-size: 0.7rem;
+			font-weight: 600;
+			opacity: 0.85;
+			margin-top: 2px;
 		}
 
 		.header__menu {

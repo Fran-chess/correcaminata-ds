@@ -2,83 +2,96 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { retiroKitProximamente } from '../config';
 
 const ctaLink = "https://www.masentrada.app/events/correcaminata-solidaria-dar-salud?referred_by=da427937-1d66-4a1b-a522-2efa9c4513b1";
+
+// Pausa (ver src/config.ts): título con "(Próximamente)", sin tarjetas de fechas.
+const titulo = retiroKitProximamente ? "Retiro de Kit (Próximamente)" : "Retiro de Kit";
+const descripcion = retiroKitProximamente
+	? "Retiro de kit para la Correcaminata Solidaria Dar Salud. Muy pronto publicamos las fechas y ubicaciones."
+	: "Información sobre retiro de kit para la Correcaminata Solidaria Dar Salud. Fechas y ubicaciones disponibles.";
 ---
 
-<Layout title="Retiro de Kit | Corre Caminata DSC" description="Información sobre retiro de kit para la Correcaminata Solidaria Dar Salud. Fechas y ubicaciones disponibles.">
+<Layout title={`${titulo} | Corre Caminata DSC`} description={descripcion}>
 	<Header ctaLink={ctaLink} />
 
 	<main class="retiro-kit">
 		<div class="container">
-			<h1 class="retiro-kit__titulo">Retiro de Kit</h1>
-			<p class="retiro-kit__subtitulo">Retirá tu kit en cualquiera de las siguientes fechas y ubicaciones</p>
+			<h1 class="retiro-kit__titulo">{titulo}</h1>
+			<p class="retiro-kit__subtitulo">
+				{retiroKitProximamente
+					? "Muy pronto vamos a publicar las fechas y los lugares para retirar tu kit."
+					: "Retirá tu kit en cualquiera de las siguientes fechas y ubicaciones"}
+			</p>
 
-			<div class="retiro-kit__cards">
-				<!-- Tarjeta 1: Paseo Aldrey -->
-				<article class="kit-card">
-					<div class="kit-card__header">
-						<svg class="kit-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-							<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-							<line x1="16" y1="2" x2="16" y2="6"></line>
-							<line x1="8" y1="2" x2="8" y2="6"></line>
-							<line x1="3" y1="10" x2="21" y2="10"></line>
-						</svg>
-						<span class="kit-card__date">Lunes 2 de Febrero</span>
-					</div>
-					<div class="kit-card__body">
-						<div class="kit-card__time">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-								<circle cx="12" cy="12" r="10"></circle>
-								<polyline points="12 6 12 12 16 14"></polyline>
+			<!-- Tarjetas de fechas y lugares (edición 2026: 1) Paseo Aldrey, 2) Dar Salud Casa Central).
+			     Ocultas mientras retiroKitProximamente sea true (src/config.ts). Al reactivar, actualizar fechas y horarios. -->
+			{!retiroKitProximamente && (
+				<div class="retiro-kit__cards">
+					<article class="kit-card">
+						<div class="kit-card__header">
+							<svg class="kit-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+								<line x1="16" y1="2" x2="16" y2="6"></line>
+								<line x1="8" y1="2" x2="8" y2="6"></line>
+								<line x1="3" y1="10" x2="21" y2="10"></line>
 							</svg>
-							<span>18:00 hs</span>
+							<span class="kit-card__date">Lunes 2 de Febrero</span>
 						</div>
-						<div class="kit-card__location">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-								<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-								<circle cx="12" cy="10" r="3"></circle>
-							</svg>
-							<div>
-								<strong>Centro Cultural Paseo Aldrey</strong>
-								<span class="kit-card__address">Av. Luro 3399, Mar del Plata</span>
+						<div class="kit-card__body">
+							<div class="kit-card__time">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+									<circle cx="12" cy="12" r="10"></circle>
+									<polyline points="12 6 12 12 16 14"></polyline>
+								</svg>
+								<span>18:00 hs</span>
+							</div>
+							<div class="kit-card__location">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+									<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+									<circle cx="12" cy="10" r="3"></circle>
+								</svg>
+								<div>
+									<strong>Centro Cultural Paseo Aldrey</strong>
+									<span class="kit-card__address">Sarmiento 2601, Mar del Plata</span>
+								</div>
 							</div>
 						</div>
-					</div>
-				</article>
+					</article>
 
-				<!-- Tarjeta 2: Dar Salud Casa Central -->
-				<article class="kit-card kit-card--highlight">
-					<div class="kit-card__header">
-						<svg class="kit-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-							<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-							<line x1="16" y1="2" x2="16" y2="6"></line>
-							<line x1="8" y1="2" x2="8" y2="6"></line>
-							<line x1="3" y1="10" x2="21" y2="10"></line>
-						</svg>
-						<span class="kit-card__date">3, 4 y 5 de Febrero</span>
-					</div>
-					<div class="kit-card__body">
-						<div class="kit-card__time">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-								<circle cx="12" cy="12" r="10"></circle>
-								<polyline points="12 6 12 12 16 14"></polyline>
+					<article class="kit-card kit-card--highlight">
+						<div class="kit-card__header">
+							<svg class="kit-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+								<line x1="16" y1="2" x2="16" y2="6"></line>
+								<line x1="8" y1="2" x2="8" y2="6"></line>
+								<line x1="3" y1="10" x2="21" y2="10"></line>
 							</svg>
-							<span>10:00 a 16:00 hs</span>
+							<span class="kit-card__date">3, 4 y 5 de Febrero</span>
 						</div>
-						<div class="kit-card__location">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-								<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-								<circle cx="12" cy="10" r="3"></circle>
-							</svg>
-							<div>
-								<strong>Dar Salud Casa Central</strong>
-								<span class="kit-card__address">La Rioja 2371, Mar del Plata</span>
+						<div class="kit-card__body">
+							<div class="kit-card__time">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+									<circle cx="12" cy="12" r="10"></circle>
+									<polyline points="12 6 12 12 16 14"></polyline>
+								</svg>
+								<span>10:00 a 16:00 hs</span>
+							</div>
+							<div class="kit-card__location">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+									<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+									<circle cx="12" cy="10" r="3"></circle>
+								</svg>
+								<div>
+									<strong>Dar Salud Casa Central</strong>
+									<span class="kit-card__address">La Rioja 2371, Mar del Plata</span>
+								</div>
 							</div>
 						</div>
-					</div>
-				</article>
-			</div>
+					</article>
+				</div>
+			)}
 
 			<div class="retiro-kit__info">
 				<div class="info-item">
@@ -86,7 +99,7 @@ const ctaLink = "https://www.masentrada.app/events/correcaminata-solidaria-dar-s
 						<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
 						<polyline points="22 4 12 14.01 9 11.01"></polyline>
 					</svg>
-					<span>Presentá tu DNI para retirar el kit</span>
+					<span>Presentá el QR de inscripción que recibiste en tu correo electrónico</span>
 				</div>
 				<div class="info-item">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">

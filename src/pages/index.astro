@@ -9,6 +9,7 @@ import ImageSection from '../components/ImageSection.astro';
 import ZonaPet from '../components/ZonaPet.astro';
 import Inscripcion from '../components/Inscripcion.astro';
 import Sponsors from '../components/Sponsors.astro';
+import InstagramBanner from '../components/InstagramBanner.astro';
 import Footer from '../components/Footer.astro';
 
 // ============================================
@@ -18,9 +19,13 @@ import Footer from '../components/Footer.astro';
 // Link de inscripción - REEMPLAZAR con el link oficial
 const ctaLink = "https://www.masentrada.app/events/correcaminata-solidaria-dar-salud?referred_by=da427937-1d66-4a1b-a522-2efa9c4513b1";
 
+// Pausa de "Retiro de kit" (header, footer y página): ver src/config.ts
+
 // Recaudación - ACTUALIZAR MANUALMENTE (no hay API)
-const montoRecaudado = 342000;
-const inscriptos = 23;
+// Mientras el evento no haya comenzado, dejar ambos en 0:
+// la sección muestra un mensaje en lugar del contador.
+const montoRecaudado = 0;
+const inscriptos = 0;
 
 // ============================================
 ---
@@ -29,8 +34,18 @@ const inscriptos = 23;
 	<Header ctaLink={ctaLink} />
 
 	<main>
-		<!-- 1. Banner principal -->
+		<!-- 1. Banner principal. Cuando exista la versión vertical para celular: imageSrcMobile="/banner-mobile.jpg" -->
 		<Banner imageSrc="/banner.jpg" />
+
+		<!-- CTA mobile: visible solo en mobile, entre banner y recaudación -->
+		<div class="mobile-cta">
+			<a href={ctaLink} class="mobile-cta__button">
+				Inscribirme ahora
+			</a>
+		</div>
+
+		<!-- Instagram banner ticker -->
+		<InstagramBanner />
 
 		<!-- 2. Contador de recaudación (hardcoded) -->
 		<Recaudacion
@@ -38,8 +53,12 @@ const inscriptos = 23;
 			inscriptos={inscriptos}
 		/>
 
-		<!-- 3. Busca tus fotos -->
-		<BuscaFotos imageSrc="/tusFotosAca.jpg" />
+		<!-- 3. Busca tus fotos. Pieza 4:3 mostrada completa. Después del evento, agregar linkFotos="..." con la carpeta de fotos.
+		     Cuando exista la versión vertical para celular: imageSrcMobile="/tusFotosAca-mobile.jpg" -->
+		<BuscaFotos
+			imageSrc="/tusFotosAca.jpg"
+			imageAlt="Próximamente tus fotos acá. Después del evento vas a poder encontrar y descargar tus fotos."
+		/>
 
 		<!-- 4. Texto principal: La salud nos mueve + Propósito -->
 		<TextoPrincipal />
@@ -51,25 +70,31 @@ const inscriptos = 23;
 			placeholderText="Gente corriendo"
 		/>
 
-		<!-- 6. Imagen circuito -->
+		<!-- 6. Imagen circuito. Pieza 16:9; en desktop se recorta a 2:1 (solo quita margen superior e inferior). -->
 		<ImageSection
 			id="circuito"
 			imageSrc="/circuito.jpg"
-			imageAlt="Circuito de la Correcaminata"
+			imageAlt="Circuito de la Correcaminata 4K: salida y largada en Plaza España (Av. Libertad y la Costa), retome en Av. Constitución. Domingo 31 de enero de 2027"
 			placeholderText="Imagen Circuito"
-			aspectRatio="3/1"
+			imageWidth={1600}
+			imageHeight={900}
+			aspectRatio="16/9"
+			aspectRatioDesktop="2/1"
 		/>
 
-		<!-- 7. Imagen remeras -->
+		<!-- 7. Imagen remeras. Pieza 4:3 con el contenido a todo el lienzo: se muestra completa, sin recorte. -->
 		<ImageSection
 			imageSrc="/remeras.jpg"
-			imageAlt="Remeras oficiales de la Correcaminata"
+			imageAlt="Camiseta oficial de la Correcaminata 4K 2027: dorso con los logos de los sponsors y frente con DarSalud y Prevención Salud. Inscribite 4K"
 			placeholderText="Imagen Remeras"
-			aspectRatio="1/1"
+			imageWidth={1448}
+			imageHeight={1086}
+			aspectRatio="4/3"
 		/>
 
-		<!-- 8. Zona Pet -->
-		<ZonaPet />
+		<!-- 8. Zona Pet. La gráfica y su proporción están como defaults del componente; se pueden sobreescribir con props.
+		     ctaLink alimenta el botón real que tapa el botón dibujado en la pieza (ctaOverlay={false} lo desactiva). -->
+		<ZonaPet ctaLink={ctaLink} />
 
 		<!-- 9. Qué incluye la inscripción -->
 		<Inscripcion ctaLink={ctaLink} />
@@ -80,3 +105,39 @@ const inscriptos = 23;
 
 	<Footer ctaLink={ctaLink} />
 </Layout>
+
+<style>
+	.mobile-cta {
+		display: flex;
+		justify-content: center;
+		padding: 0 var(--spacing-md) var(--spacing-sm);
+		background: var(--color-white);
+	}
+
+	.mobile-cta__button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-sm);
+		width: 100%;
+		max-width: 300px;
+		padding: var(--spacing-sm) var(--spacing-lg);
+		background: var(--color-secondary);
+		color: var(--color-white);
+		font-size: 1rem;
+		font-weight: 700;
+		border-radius: var(--radius-full);
+		transition: background var(--transition-fast), transform var(--transition-fast);
+	}
+
+	.mobile-cta__button:hover {
+		background: var(--color-secondary-light);
+		transform: translateY(-2px);
+	}
+
+	@media (min-width: 768px) {
+		.mobile-cta {
+			display: none;
+		}
+	}
+</style>
