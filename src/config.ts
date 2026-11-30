@@ -2,23 +2,31 @@
 // los links y los contadores: las páginas y los componentes importan de acá.
 
 /**
- * Datos del evento, tal como figuran en las piezas gráficas 2027 publicadas (banner, circuito, remeras).
- * Fecha y distancia están pendientes de confirmación con la clienta (ver pendientes-antonella.md):
- * si cambian, se actualizan acá y se propagan a títulos, textos, alternativos y metadatos.
+ * Datos del evento. Fecha (7-feb-2027) y beneficiario (Hospice Mar del Plata) confirmados por la clienta
+ * el 30-nov-2026. En banner, circuito y remeras la fecha está corregida sobre la pieza original
+ * (ver imagenes-archivo/README.md) hasta que llegue la versión oficial de diseño.
+ * Si algo cambia se actualiza acá y se propaga a títulos, textos, alternativos y metadatos.
  */
 export const evento = {
 	nombre: "Correcaminata Solidaria Dar Salud",
 	edicion: 2027,
 	distancia: "4K",
 	/** Fecha ISO, para metadatos y datos estructurados. */
-	fecha: "2027-01-31",
-	fechaTexto: "Domingo 31 de enero de 2027",
-	fechaCorta: "31 ENE 2027",
+	fecha: "2027-02-07",
+	fechaTexto: "Domingo 7 de febrero de 2027",
+	fechaCorta: "7 FEB 2027",
+	/**
+	 * Hora de largada en formato "HH:MM" (hora de Argentina). Pendiente de confirmación: mientras sea null,
+	 * la cuenta regresiva apunta al comienzo del día y el evento se agenda como de día completo.
+	 */
+	horaLargada: null as string | null,
 	lugar: "Plaza España",
 	direccion: "Av. Libertad y la Costa",
 	retome: "Av. Constitución",
 	ciudad: "Mar del Plata",
-	beneficiario: "Cooperadora de los Hospitales Materno Infantil e Interzonal",
+	beneficiario: "Hospice Mar del Plata",
+	/** Sitio del beneficiario: a dónde lleva su logo en la tarjeta "Propósito benéfico". */
+	beneficiarioSitio: "https://hospicemardelplata.org.ar/",
 } as const;
 
 /** Link de inscripción. Todavía apunta al evento 2026 de masentrada: reemplazar cuando exista el 2027. */
@@ -35,6 +43,19 @@ export const fotosUrl: string | null = null;
 export const recaudacion = {
 	monto: 0,
 	inscriptos: 0,
+};
+
+/**
+ * Medición de visitas. Cada servicio se activa al pegar su identificador y solo corre en el sitio
+ * publicado (no en `pnpm dev`). Con ambos en null no se carga ningún script de terceros.
+ *  - cloudflareToken: Cloudflare Web Analytics (visitas, páginas y origen; sin cookies).
+ *    Panel de Cloudflare > Analytics & Logs > Web Analytics > Add a site > copiar el "token".
+ *  - ga4Id: Google Analytics 4 ("G-XXXXXXXXXX"). Además de visitas registra los clics en
+ *    "Inscribirme" (evento `clic_inscribirme`, con la sección de origen) y en invitar/agendar.
+ */
+export const analitica = {
+	cloudflareToken: null as string | null,
+	ga4Id: null as string | null,
 };
 
 /** Contacto y redes de Dar Salud. */

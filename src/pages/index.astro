@@ -8,6 +8,8 @@ import Recaudacion from '../components/Recaudacion.astro';
 import Circuito from '../components/Circuito.astro';
 import Inscripcion from '../components/Inscripcion.astro';
 import ZonaPet from '../components/ZonaPet.astro';
+import PreguntasFrecuentes from '../components/PreguntasFrecuentes.astro';
+import Invitar from '../components/Invitar.astro';
 import Sponsors from '../components/Sponsors.astro';
 import InstagramBanner from '../components/InstagramBanner.astro';
 import StickyCta from '../components/StickyCta.astro';
@@ -22,7 +24,7 @@ const jsonLd = {
 	"@context": "https://schema.org",
 	"@type": "SportsEvent",
 	name: `${evento.nombre} ${evento.distancia}`,
-	description: `Corré o caminá ${evento.distancia} frente al mar en ${evento.ciudad}, en familia y con tu mascota, a beneficio de la ${evento.beneficiario}.`,
+	description: `Corré o caminá ${evento.distancia} frente al mar en ${evento.ciudad}, en familia y con tu mascota, a beneficio de ${evento.beneficiario}.`,
 	startDate: evento.fecha,
 	eventStatus: "https://schema.org/EventScheduled",
 	eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -72,10 +74,16 @@ const jsonLd = {
 		<!-- 7. Qué incluye la inscripción + la pieza de la remera -->
 		<Inscripcion />
 
-		<!-- 8. Zona Pet. ctaOverlay={false} apaga el botón superpuesto cuando llegue la pieza sin el botón dibujado -->
+		<!-- 8. Preguntas frecuentes: las dudas se resuelven al lado del botón de inscripción, no al final -->
+		<PreguntasFrecuentes />
+
+		<!-- 9. Zona Pet. ctaOverlay={false} apaga el botón superpuesto cuando llegue la pieza sin el botón dibujado -->
 		<ZonaPet />
 
-		<!-- 9. Sponsors -->
+		<!-- 10. Invitar por WhatsApp y agendar la fecha -->
+		<Invitar />
+
+		<!-- 11. Sponsors -->
 		<Sponsors />
 	</main>
 

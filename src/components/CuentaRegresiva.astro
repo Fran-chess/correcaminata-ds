@@ -1,0 +1,194 @@
+---
+/**
+ * Cuenta regresiva hasta la largada (fecha y hora en src/config.ts).
+ * Se dibuja con los valores del momento del build para reservar su lugar desde el primer render
+ * y el script la pone al día en cuanto carga. Sin JavaScript no se muestra: quedaría congelada.
+ * El día del evento cambia por un "¡Es hoy!" y a partir del día siguiente desaparece.
+ */
+import { evento } from '../config';
+import { finDiaEvento, inicioEvento } from '../lib/evento';
+
+interface Props {
+	class?: string;
+}
+
+// ...rest reenvía el atributo de scope de Astro para que los estilos del componente padre apliquen.
+const { class: className, ...rest } = Astro.props;
+
+const inicio = inicioEvento();
+const fin = finDiaEvento();
+const ahora = Date.now();
+
+const falta = Math.max(0, inicio.getTime() - ahora);
+const unidades = [
+	{ clave: "dias", etiqueta: "días", valor: Math.floor(falta / 86_400_000) },
+	{ clave: "horas", etiqueta: "horas", valor: Math.floor(falta / 3_600_000) % 24 },
+	{ clave: "minutos", etiqueta: "min", valor: Math.floor(falta / 60_000) % 60 },
+	{ clave: "segundos", etiqueta: "seg", valor: Math.floor(falta / 1000) % 60 },
+];
+const dosDigitos = (n: number) => String(n).padStart(2, "0");
+---
+
+<div
+	class:list={["cuenta", className]}
+	data-inicio={inicio.toISOString()}
+	data-fin={fin.toISOString()}
+	data-estado={ahora >= fin.getTime() ? "terminado" : falta === 0 ? "hoy" : "falta"}
+	{...rest}
+>
+	<!-- Los números cambian cada segundo: los lectores de pantalla reciben este resumen, que se actualiza por minuto -->
+	<p class="sr-only" data-cuenta-resumen>Faltan {unidades[0].valor} días para la correcaminata.</p>
+
+	<div class="cuenta__falta" aria-hidden="true">
+		<span class="cuenta__rotulo">Faltan</span>
+		<div class="cuenta__unidades">
+			{unidades.map(({ clave, etiqueta, valor }) => (
+				<div class="cuenta__unidad">
+					<span class="cuenta__numero" data-unidad={clave}>{dosDigitos(valor)}</span>
+					<span class="cuenta__etiqueta">{etiqueta}</span>
+				</div>
+			))}
+		</div>
+	</div>
+
+	<p class="cuenta__hoy" aria-hidden="true">¡Es hoy! Nos vemos en {evento.lugar}</p>
+</div>
+
+<script>
+	const cuenta = document.querySelector<HTMLElement>('.cuenta');
+
+	if (cuenta) {
+		const inicio = Date.parse(cuenta.dataset.inicio ?? '');
+		const fin = Date.parse(cuenta.dataset.fin ?? '');
+		const resumen = cuenta.querySelector<HTMLElement>('[data-cuenta-resumen]');
+		const numero = (clave: string) => cuenta.querySelector<HTMLElement>(`[data-unidad="${clave}"]`);
+		const numeros = { dias: numero('dias'), horas: numero('horas'), minutos: numero('minutos'), segundos: numero('segundos') };
+		const dosDigitos = (n: number) => String(n).padStart(2, '0');
+		const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+		let reloj = 0;
+		let minutoAnunciado = -1;
+
+		const actualizar = () => {
+			const ahora = Date.now();
+
+			if (ahora >= fin) {
+				cuenta.dataset.estado = 'terminado';
+				if (resumen) resumen.textContent = '';
+				window.clearInterval(reloj);
+				return;
+			}
+
+			if (ahora >= inicio) {
+				cuenta.dataset.estado = 'hoy';
+				if (resumen) resumen.textContent = '¡La correcaminata es hoy!';
+				return;
+			}
+
+			const falta = inicio - ahora;
+			const dias = Math.floor(falta / 86_400_000);
+			const horas = Math.floor(falta / 3_600_000) % 24;
+			const minutos = Math.floor(falta / 60_000) % 60;
+			const segundos = Math.floor(falta / 1000) % 60;
+
+			cuenta.dataset.estado = 'falta';
+			if (numeros.dias) numeros.dias.textContent = dosDigitos(dias);
+			if (numeros.horas) numeros.horas.textContent = dosDigitos(horas);
+			if (numeros.minutos) numeros.minutos.textContent = dosDigitos(minutos);
+			if (numeros.segundos) numeros.segundos.textContent = dosDigitos(segundos);
+
+			if (resumen && minutos !== minutoAnunciado) {
+				minutoAnunciado = minutos;
+				const partes = dias > 0
+					? [plural(dias, 'día', 'días'), plural(horas, 'hora', 'horas')]
+					: [plural(horas, 'hora', 'horas'), plural(minutos, 'minuto', 'minutos')];
+				resumen.textContent = `${dias === 1 || (dias === 0 && horas === 1) ? 'Falta' : 'Faltan'} ${partes.join(' y ')} para la correcaminata.`;
+			}
+		};
+
+		actualizar();
+		reloj = window.setInterval(actualizar, 1000);
+	}
+</script>
+
+<style>
+	/* Solo con JavaScript (clase "js" en <html>, ver Layout): sin script quedaría congelada */
+	.cuenta {
+		display: none;
+	}
+
+	:global(.js) .cuenta {
+		display: block;
+	}
+
+	:global(.js) .cuenta[data-estado="terminado"] {
+		display: none;
+	}
+
+	.cuenta__falta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.cuenta[data-estado="hoy"] .cuenta__falta,
+	.cuenta:not([data-estado="hoy"]) .cuenta__hoy {
+		display: none;
+	}
+
+	.cuenta__rotulo {
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.cuenta__unidades {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	/* Mismo vidrio blanco que las pastillas de datos del hero */
+	.cuenta__unidad {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 4.25rem;
+		padding: 0.625rem 0.5rem 0.5rem;
+		border-radius: var(--radius-md);
+		background: rgba(255, 255, 255, 0.55);
+	}
+
+	.cuenta__numero {
+		font-family: var(--font-display);
+		font-size: 2.25rem;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cuenta__etiqueta {
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		opacity: 0.8;
+	}
+
+	.cuenta__hoy {
+		font-family: var(--font-display);
+		font-size: var(--text-xl);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	@media (min-width: 480px) {
+		.cuenta__unidad {
+			min-width: 5rem;
+		}
+
+		.cuenta__numero {
+			font-size: 2.75rem;
+		}
+	}
+</style>

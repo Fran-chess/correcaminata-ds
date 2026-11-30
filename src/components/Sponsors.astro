@@ -8,7 +8,6 @@ import SectionTitle from './SectionTitle.astro';
 const logos = import.meta.glob<ImageMetadata>('../assets/sponsors/*.png', { eager: true, import: 'default' });
 
 const lista = [
-	{ archivo: "cooperadora-hospitales", nombre: "Cooperadora de los Hospitales de Mar del Plata (HIGA y HIEMI)" },
 	{ archivo: "pierino-caffe", nombre: "Pierino Caffè" },
 	{ archivo: "prevencion-salud", nombre: "Prevención Salud" },
 	{ archivo: "clinica-pueyrredon", nombre: "Clínica Pueyrredon" },
@@ -103,6 +102,9 @@ const filas = [sponsors.slice(0, mitad), sponsors.slice(mitad)];
 	.sponsor {
 		flex: 0 0 auto;
 		display: grid;
+		/* Fila y columna de tamaño definido: sin esto el height: 100% del logo no tiene contra qué
+		   medirse, la imagen toma su alto natural y los logos más altos se salen de la baldosa. */
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
 		width: 132px;
 		height: 84px;

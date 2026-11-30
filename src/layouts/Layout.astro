@@ -1,32 +1,38 @@
 ---
 import { getImage } from 'astro:assets';
-import { evento } from '../config';
+import { analitica, evento, inscripcionUrl } from '../config';
 import ogSource from '../assets/piezas/banner.jpg';
 
 interface Props {
 	title?: string;
 	description?: string;
+	/** Para páginas que no deben aparecer en buscadores (404). */
+	noindex?: boolean;
 }
 
 const {
 	title = `${evento.nombre} ${evento.distancia} | ${evento.fechaCorta} · ${evento.ciudad}`,
-	description = `La salud nos mueve. Sumate a la Correcaminata Solidaria ${evento.distancia} de Dar Salud: ${evento.fechaTexto}, ${evento.lugar}, ${evento.ciudad}. Inscripción simbólica y accesible. ¡Pet friendly!`
+	description = `La salud nos mueve. Sumate a la Correcaminata Solidaria ${evento.distancia} de Dar Salud: ${evento.fechaTexto}, ${evento.lugar}, ${evento.ciudad}. ¡Pet friendly!`,
+	noindex = false,
 } = Astro.props;
 
 // Imagen para compartir (WhatsApp, redes): la pieza del banner a 1200px de ancho.
 const og = await getImage({ src: ogSource, width: 1200, format: 'jpg' });
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(og.src, Astro.site).href;
+
+// La medición solo corre en el sitio publicado: las visitas de `pnpm dev` no deben contarse.
+const medir = import.meta.env.PROD;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" data-inscripcion-url={inscripcionUrl}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content="#00F0EC" />
 		<link rel="icon" type="image/png" href="/icon-192x192.png" />
-		<link rel="canonical" href={canonical} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 		<meta name="description" content={description} />
 		<meta name="generator" content={Astro.generator} />
 
@@ -49,6 +55,22 @@ const ogImage = new URL(og.src, Astro.site).href;
 
 		<title>{title}</title>
 		<slot name="head" />
+
+		<!-- Medición de visitas (identificadores en src/config.ts; sin identificador no se carga nada) -->
+		{medir && analitica.cloudflareToken && (
+			<script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analitica.cloudflareToken })}></script>
+		)}
+		{medir && analitica.ga4Id && (
+			<Fragment>
+				<script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${analitica.ga4Id}`}></script>
+				<script is:inline define:vars={{ ga4Id: analitica.ga4Id }}>
+					window.dataLayer = window.dataLayer || [];
+					window.gtag = function () { window.dataLayer.push(arguments); };
+					window.gtag('js', new Date());
+					window.gtag('config', ga4Id);
+				</script>
+			</Fragment>
+		)}
 
 		<!-- Marca que hay JS antes del primer render: las animaciones de aparición solo se activan con esta clase -->
 		<script is:inline>document.documentElement.classList.add('js');</script>
@@ -75,6 +97,27 @@ const ogImage = new URL(og.src, Astro.site).href;
 		}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 		bloques.forEach((el) => observer.observe(el));
 	}
+
+	// Clics que importan medir: los botones de inscripción (cualquier link al sitio de inscripción) y
+	// los que declaran data-evento (invitar, agendar). Solo hace algo si Google Analytics está activo.
+	const inscripcionUrl = document.documentElement.dataset.inscripcionUrl;
+
+	document.addEventListener('click', (event) => {
+		const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
+		const elemento = (event.target as Element | null)?.closest<HTMLElement>('a[href], [data-evento]');
+		if (!gtag || !elemento) return;
+
+		const esInscripcion = elemento instanceof HTMLAnchorElement && elemento.href === inscripcionUrl;
+		const nombre = elemento.dataset.evento ?? (esInscripcion ? 'clic_inscribirme' : undefined);
+		if (!nombre) return;
+
+		// Origen: la sección, el header, el footer o la barra fija donde está el botón.
+		const origen = elemento.closest('.sticky-cta') ? 'barra-fija'
+			: elemento.closest('header') ? 'header'
+			: elemento.closest('footer') ? 'footer'
+			: elemento.closest('section[id]')?.id ?? 'pagina';
+		gtag('event', nombre, { origen });
+	});
 </script>
 
 <style is:global>
@@ -253,6 +296,7 @@ const ogImage = new URL(og.src, Astro.site).href;
 	 *   .btn          relleno azul marino (acción principal sobre fondos claros o aqua)
 	 *   .btn--aqua    relleno aqua (acción principal sobre fondos azules)
 	 *   .btn--ghost   contorno (acción secundaria)
+	 *   .btn--claro   contorno blanco (acción secundaria sobre fondos azules)
 	 *   .btn--lg      más grande (hero)
 	 *   .btn--block   ancho completo
 	 */
@@ -317,6 +361,20 @@ const ogImage = new URL(og.src, Astro.site).href;
 		background: var(--color-navy);
 		border-color: var(--color-navy);
 		color: var(--color-white);
+	}
+
+	/* Contorno blanco: acción secundaria sobre fondos azules */
+	.btn--claro {
+		background: transparent;
+		border-color: rgba(255, 255, 255, 0.7);
+		color: var(--color-white);
+		box-shadow: none;
+	}
+
+	.btn--claro:hover {
+		background: var(--color-white);
+		border-color: var(--color-white);
+		color: var(--color-navy);
 	}
 
 	.btn--lg {

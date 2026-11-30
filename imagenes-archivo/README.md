@@ -25,6 +25,16 @@ optimiza en el build) y en `public/` quedan solo el logo y el favicon.
 | `2027-originales/imagen4.jpeg` | `src/assets/piezas/remeras.jpg` | Qué incluye tu inscripción |
 | `2027-originales/imagen5.jpeg` | `src/assets/piezas/circuito.jpg` | Circuito |
 
+`2027-originales/hospice/` tiene el PDF del logo de Hospice Mar del Plata (beneficiario 2027) y las
+tres partes separadas en PNG transparente a 600 dpi: paleta y tipografía, logo horizontal y vertical.
+La horizontal está copiada como `src/assets/beneficiario/hospice.png` (tarjeta "Propósito benéfico").
+
+**Fecha corregida (30-nov-2026).** La clienta confirmó el domingo 7 de febrero de 2027, pero banner,
+remeras y circuito traen dibujado 31·01·27. Las copias de `src/assets/piezas/` ya no son idénticas
+a los originales: dicen 07·02·27, armado con los dígitos de la propia pieza (el 0, el 2 y el 7
+existen en "31·01·27") y el fondo reconstruido. Los originales de esta carpeta no se tocaron.
+Cuando la diseñadora entregue las piezas oficiales con la fecha nueva, reemplazar las tres.
+
 Los logos de sponsors (edición 2026, pendientes de reemplazo) están en `src/assets/sponsors/`,
 uno por archivo con nombre de la empresa.
 

@@ -29,8 +29,14 @@ Publicar: `pnpm build` y después `npx wrangler pages deploy dist`.
 | Pausa o activación de "Retiro de kit" | `src/config.ts` (`retiroKitProximamente`) |
 | Puntos de retiro de kit | `src/pages/retiro-kit.astro` (`puntosDeRetiro`) |
 | Teléfono, sitio y redes de Dar Salud | `src/config.ts` (`darSalud`) |
+| Logo del beneficiario (tarjeta "Propósito benéfico") | `src/assets/beneficiario/` y `src/components/Proposito.astro` |
 | Sponsors (nombres y logos) | `src/components/Sponsors.astro` y `src/assets/sponsors/` |
 | Piezas gráficas (banner, circuito, remera, Zona Pet, fotos) | `src/assets/piezas/` |
+| Hora de largada (cuenta regresiva y evento de calendario) | `src/config.ts` (`evento.horaLargada`) |
+| Medición de visitas (Cloudflare Web Analytics, Google Analytics) | `src/config.ts` (`analitica`) |
+| Mensaje de invitación por WhatsApp y evento de calendario | `src/lib/evento.ts` |
+| Páginas que ven los buscadores | `src/pages/sitemap.xml.ts` |
+| Preguntas frecuentes | `src/components/PreguntasFrecuentes.astro` (array `preguntas`) |
 | Orden de las secciones | `src/pages/index.astro` |
 | Colores, tipografía, espaciado, botones | `src/layouts/Layout.astro` |
 | Íconos | `src/components/Icon.astro` |
@@ -44,7 +50,9 @@ src/
 │   ├── piezas/           Piezas de la campaña (Astro genera WebP y srcset en el build)
 │   └── sponsors/         Logos de sponsors
 ├── layouts/Layout.astro  Documento HTML, metadatos, Open Graph y estilos globales
-├── pages/                index.astro (home) y retiro-kit.astro
+├── lib/evento.ts         Fechas del evento, links de calendario y mensaje para compartir
+├── pages/                index.astro (home), retiro-kit.astro, 404.astro y los archivos generados
+│                         (robots.txt, sitemap.xml)
 └── components/           Una sección por archivo, más MediaFrame (imágenes), Icon (SVG) y SectionTitle
 public/                   Solo logo y favicon (todo se publica tal cual)
 imagenes-archivo/         Piezas reemplazadas o descartadas (no se publica, ver su README)

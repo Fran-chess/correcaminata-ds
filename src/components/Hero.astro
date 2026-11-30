@@ -2,6 +2,7 @@
 import { evento, inscripcionUrl } from '../config';
 import MediaFrame from './MediaFrame.astro';
 import Icon from './Icon.astro';
+import CuentaRegresiva from './CuentaRegresiva.astro';
 import banner from '../assets/piezas/banner.jpg';
 
 const datos = [
@@ -20,8 +21,9 @@ const datos = [
 			<p class="hero__kicker">{evento.nombre} · {evento.edicion}</p>
 			<h1 class="hero__titulo">La salud nos mueve</h1>
 			<p class="hero__bajada">
-				Corré o caminá {evento.distancia} frente al mar, en familia y con tu mascota. Movimiento, bienestar y prevención a beneficio de los hospitales Materno Infantil e Interzonal de {evento.ciudad}.
+				Corré o caminá {evento.distancia} frente al mar, en familia y con tu mascota. Movimiento, bienestar y prevención a beneficio de {evento.beneficiario}.
 			</p>
+			<CuentaRegresiva class="hero__cuenta" />
 			<div class="hero__acciones">
 				<a href={inscripcionUrl} class="btn btn--lg" id="hero-cta">Inscribirme</a>
 				<a href="#circuito" class="btn btn--ghost btn--lg">Ver el circuito</a>
@@ -116,6 +118,10 @@ const datos = [
 		line-height: 1.6;
 	}
 
+	.hero__cuenta {
+		margin-bottom: var(--spacing-lg);
+	}
+
 	.hero__acciones {
 		display: flex;
 		flex-wrap: wrap;
@@ -170,16 +176,18 @@ const datos = [
 		box-shadow: var(--shadow-lg);
 	}
 
-	/* Entrada: el texto sube en cascada y la pieza aparece después */
+	/* Entrada: el texto sube en cascada y la pieza aparece después. El retraso va en una variable:
+	   el selector "> *" pesa más que una clase sola y pisaría un animation-delay puesto aparte. */
 	.hero__texto > * {
-		animation: hero-subir 700ms var(--ease-out) both;
+		animation: hero-subir 700ms var(--ease-out) var(--entrada, 0ms) both;
 	}
 
-	.hero__kicker { animation-delay: 50ms; }
-	.hero__titulo { animation-delay: 150ms; }
-	.hero__bajada { animation-delay: 250ms; }
-	.hero__acciones { animation-delay: 350ms; }
-	.hero__datos { animation-delay: 450ms; }
+	.hero__kicker { --entrada: 50ms; }
+	.hero__titulo { --entrada: 150ms; }
+	.hero__bajada { --entrada: 250ms; }
+	.hero__cuenta { --entrada: 350ms; }
+	.hero__acciones { --entrada: 450ms; }
+	.hero__datos { --entrada: 550ms; }
 
 	.hero__pieza {
 		animation: hero-aparecer 900ms var(--ease-out) 300ms both;

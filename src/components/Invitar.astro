@@ -1,0 +1,239 @@
+---
+/**
+ * Invitar y agendar: mensaje listo para WhatsApp, menú de compartir del teléfono (o copiar el link
+ * en la computadora) y el evento listo para guardar en Google Calendar.
+ * Los textos y las fechas salen de src/config.ts a través de src/lib/evento.ts.
+ */
+import { evento } from '../config';
+import { googleCalendarUrl, mensajeInvitacion, whatsappUrl } from '../lib/evento';
+import SectionTitle from './SectionTitle.astro';
+import Icon from './Icon.astro';
+
+const sitio = Astro.site?.href ?? Astro.url.origin + '/';
+// "Domingo", tomado de "Domingo 7 de febrero de 2027"
+const diaSemana = evento.fechaTexto.split(' ')[0];
+---
+
+<section class="invitar" id="invitar">
+	<div class="invitar__dots" aria-hidden="true"></div>
+
+	<div class="container">
+		<SectionTitle kicker="Mejor en compañía" titulo="Invitá y agendá" align="center" tono="claro" data-reveal />
+
+		<div class="invitar__grid">
+			<article class="invitar__card" data-reveal style="--reveal-delay: 1">
+				<h3>Sumá a alguien</h3>
+				<p>Mandale la invitación a tu familia, a tus amistades o a tu grupo de running. El mensaje ya va con la fecha, el lugar y el link.</p>
+				<div class="invitar__acciones">
+					<a href={whatsappUrl(sitio)} target="_blank" rel="noopener noreferrer" class="btn btn--aqua" data-evento="compartir_whatsapp">
+						<Icon name="whatsapp" />
+						Invitar por WhatsApp
+					</a>
+					<button
+						type="button"
+						class="btn btn--claro"
+						data-compartir
+						data-titulo={`${evento.nombre} ${evento.distancia}`}
+						data-texto={mensajeInvitacion()}
+						data-url={sitio}
+						data-evento="compartir_link"
+					>
+						<Icon name="link" />
+						<span data-compartir-texto>Copiar link</span>
+					</button>
+				</div>
+				<p class="sr-only" role="status" data-compartir-aviso></p>
+			</article>
+
+			<article class="invitar__card" data-reveal style="--reveal-delay: 2">
+				<h3>Que no se te pase</h3>
+				<p>Guardá la fecha en tu calendario, con el punto de encuentro incluido.</p>
+				<div class="invitar__fecha">
+					<span class="invitar__fecha-icono"><Icon name="calendar" size={22} /></span>
+					<p>
+						<strong>{evento.fechaCorta}</strong>
+						<span>{diaSemana} · {evento.lugar}, {evento.direccion}</span>
+					</p>
+				</div>
+				<div class="invitar__acciones">
+					<a href={googleCalendarUrl(sitio)} target="_blank" rel="noopener noreferrer" class="btn btn--aqua" data-evento="agendar_google">
+						<Icon name="calendar-plus" />
+						Google Calendar
+					</a>
+				</div>
+			</article>
+		</div>
+	</div>
+</section>
+
+<script>
+	// Un solo botón: en el teléfono abre el menú de compartir del sistema; donde no existe, copia el link.
+	const boton = document.querySelector<HTMLButtonElement>('[data-compartir]');
+	const texto = boton?.querySelector<HTMLElement>('[data-compartir-texto]');
+	const aviso = document.querySelector<HTMLElement>('[data-compartir-aviso]');
+
+	if (boton && texto) {
+		const { titulo = '', texto: mensaje = '', url = location.href } = boton.dataset;
+		const datos = { title: titulo, text: mensaje, url };
+		// En computadoras el menú del sistema suele ofrecer pocas opciones útiles: ahí conviene copiar.
+		const esTactil = window.matchMedia('(pointer: coarse)').matches;
+		const puedeCompartir = esTactil && typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(datos));
+		const rotulo = puedeCompartir ? 'Compartir' : 'Copiar link';
+		let restaurar = 0;
+
+		texto.textContent = rotulo;
+
+		const avisar = (mensajeCorto: string) => {
+			texto.textContent = mensajeCorto;
+			if (aviso) aviso.textContent = mensajeCorto;
+			window.clearTimeout(restaurar);
+			restaurar = window.setTimeout(() => {
+				texto.textContent = rotulo;
+				if (aviso) aviso.textContent = '';
+			}, 2500);
+		};
+
+		boton.addEventListener('click', async () => {
+			if (puedeCompartir) {
+				// Si la persona cierra el menú sin compartir, share() rechaza: no es un error que mostrar.
+				try { await navigator.share(datos); } catch { /* cancelado */ }
+				return;
+			}
+
+			try {
+				await navigator.clipboard.writeText(url);
+				avisar('¡Link copiado!');
+			} catch {
+				// Sin permiso de portapapeles (o sin HTTPS): se deja el link a la vista para copiarlo a mano.
+				window.prompt('Copiá el link:', url);
+			}
+		});
+	}
+</script>
+
+<style>
+	.invitar {
+		position: relative;
+		overflow: hidden;
+		padding: var(--section-y) 0;
+		background: var(--color-navy);
+		color: var(--color-white);
+	}
+
+	.invitar :focus-visible {
+		outline-color: var(--color-brand);
+	}
+
+	/* Trama de puntos de las piezas, en la esquina */
+	.invitar__dots {
+		position: absolute;
+		left: -70px;
+		bottom: -70px;
+		width: 300px;
+		height: 300px;
+		background-image: radial-gradient(circle, rgba(0, 240, 236, 0.35) 1.5px, transparent 1.8px);
+		background-size: 18px 18px;
+		-webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+		mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+		pointer-events: none;
+	}
+
+	.invitar .container {
+		position: relative;
+	}
+
+	.invitar__grid {
+		display: grid;
+		gap: var(--spacing-md);
+		max-width: 60rem;
+		margin-inline: auto;
+	}
+
+	.invitar__card {
+		display: flex;
+		flex-direction: column;
+		padding: var(--spacing-lg);
+		background: rgba(255, 255, 255, 0.06);
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: var(--radius-lg);
+	}
+
+	.invitar__card h3 {
+		margin-bottom: var(--spacing-xs);
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 2rem;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		color: var(--color-white);
+	}
+
+	.invitar__card > p {
+		margin-bottom: var(--spacing-md);
+		line-height: 1.7;
+		opacity: 0.9;
+	}
+
+	/* La fecha a la vista, para que la tarjeta de agendar no quede con un hueco sobre el botón */
+	.invitar__fecha {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		margin-bottom: var(--spacing-md);
+		padding: 0.875rem 1rem;
+		background: rgba(255, 255, 255, 0.08);
+		border-radius: var(--radius-md);
+	}
+
+	.invitar__fecha-icono {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 44px;
+		height: 44px;
+		background: var(--color-brand);
+		color: var(--color-navy);
+		border-radius: var(--radius-full);
+	}
+
+	.invitar__fecha p {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		line-height: 1.3;
+	}
+
+	.invitar__fecha strong {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 1.75rem;
+		line-height: 1;
+		letter-spacing: 0.04em;
+		color: var(--color-brand);
+	}
+
+	.invitar__fecha p span {
+		font-size: var(--text-sm);
+		opacity: 0.85;
+	}
+
+	/* Los botones quedan al pie aunque un texto ocupe más renglones que el otro */
+	.invitar__acciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		margin-top: auto;
+	}
+
+	.invitar__acciones .btn {
+		flex: 1 1 13rem;
+	}
+
+	@media (min-width: 768px) {
+		.invitar__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--spacing-lg);
+		}
+	}
+</style>

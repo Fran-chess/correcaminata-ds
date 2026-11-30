@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { evento, inscripcionUrl } from '../config';
+---
+
+<Layout
+	title={`Página no encontrada | ${evento.nombre}`}
+	description="La página que buscás no existe o cambió de lugar."
+	noindex
+>
+	<Header />
+
+	<main class="no-encontrada">
+		<div class="container no-encontrada__contenido">
+			<p class="no-encontrada__codigo" aria-hidden="true">404</p>
+			<h1 class="no-encontrada__titulo">Esta página se salió del circuito</h1>
+			<p class="no-encontrada__texto">
+				El link que seguiste no existe o cambió de lugar. La correcaminata sigue en pie: {evento.fechaTexto.toLowerCase()}, {evento.lugar}.
+			</p>
+			<div class="no-encontrada__acciones">
+				<a href="/" class="btn btn--lg">
+					<Icon name="arrow-left" />
+					Volver al inicio
+				</a>
+				<a href={inscripcionUrl} class="btn btn--ghost btn--lg">Inscribirme</a>
+			</div>
+		</div>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.no-encontrada {
+		display: flex;
+		align-items: center;
+		min-height: 100vh;
+		min-height: 100svh;
+		background: var(--color-brand);
+		color: var(--color-navy);
+	}
+
+	.no-encontrada__contenido {
+		padding-block: var(--section-y);
+		text-align: center;
+	}
+
+	/* El número usa el rayado diagonal de las piezas de la campaña */
+	.no-encontrada__codigo {
+		font-family: var(--font-display);
+		font-size: clamp(7rem, 4rem + 18vw, 14rem);
+		line-height: 0.85;
+		letter-spacing: 0.02em;
+		color: transparent;
+		background: repeating-linear-gradient(-60deg, var(--color-navy) 0 10px, rgba(10, 31, 90, 0.45) 10px 18px);
+		-webkit-background-clip: text;
+		background-clip: text;
+	}
+
+	.no-encontrada__titulo {
+		margin-top: var(--spacing-sm);
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--text-h2);
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+
+	.no-encontrada__texto {
+		max-width: 34rem;
+		margin: var(--spacing-sm) auto var(--spacing-lg);
+		font-size: var(--text-lg);
+	}
+
+	.no-encontrada__acciones {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--spacing-sm);
+	}
+</style>

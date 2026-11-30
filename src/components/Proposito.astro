@@ -1,7 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import { evento } from '../config';
 import SectionTitle from './SectionTitle.astro';
 import Icon from './Icon.astro';
+import logoBeneficiario from '../assets/beneficiario/hospice.png';
+
+// La dirección a la vista, sin "https://": hospicemardelplata.org.ar
+const sitioBeneficiario = new URL(evento.beneficiarioSitio).hostname.replace(/^www\./, '');
 ---
 
 <section class="proposito" id="proposito">
@@ -21,11 +26,27 @@ import Icon from './Icon.astro';
 				<Icon name="heart" size={28} />
 			</div>
 			<h3>Propósito benéfico</h3>
+			<!-- Descripción de Hospice según notas de prensa local (La Capital, El Marplatense). Pendiente: visto bueno de la clienta. -->
 			<p>
-				Todo lo recaudado a través de las inscripciones será destinado a la <strong>{evento.beneficiario}</strong>.
+				Todo lo recaudado con las inscripciones será destinado a <strong>{evento.beneficiario}</strong>, una ONG que brinda cuidados paliativos gratuitos a personas con enfermedades avanzadas y acompaña a sus familias.
 			</p>
 			<p>
-				Cada participante no solo vive una jornada de bienestar, sino que también contribuye al fortalecimiento de dos instituciones fundamentales para nuestra comunidad.
+				Su equipo de voluntarios trabaja para que nadie atraviese esa etapa en soledad. Con tu inscripción ayudás a sostener esa tarea.
+			</p>
+			<!-- Logo del beneficiario sobre placa blanca: su tinta es azul oscuro y no se lee sobre el navy de la tarjeta -->
+			<a
+				href={evento.beneficiarioSitio}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="proposito__beneficiario"
+				aria-label={`Conocé ${evento.beneficiario} (abre su sitio en otra pestaña)`}
+				data-evento="clic_beneficiario"
+			>
+				<Image src={logoBeneficiario} alt="" width={220} densities={[1, 2]} format="webp" loading="lazy" />
+			</a>
+			<p class="proposito__sitio">
+				Conocé su trabajo en
+				<a href={evento.beneficiarioSitio} target="_blank" rel="noopener noreferrer" data-evento="clic_beneficiario">{sitioBeneficiario}</a>
 			</p>
 		</aside>
 	</div>
@@ -113,12 +134,57 @@ import Icon from './Icon.astro';
 		opacity: 0.9;
 	}
 
-	.proposito__card p:last-child {
+	.proposito__card p:last-of-type {
 		margin-bottom: 0;
 	}
 
 	.proposito__card strong {
 		color: var(--color-brand);
+	}
+
+	/* Placa del ancho del texto, con el logo centrado */
+	.proposito__beneficiario {
+		display: flex;
+		justify-content: center;
+		padding: 14px 20px;
+		background: var(--color-white);
+		border-radius: var(--radius-md);
+		transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+	}
+
+	.proposito__beneficiario:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+	}
+
+	.proposito__beneficiario:focus-visible {
+		outline-color: var(--color-brand);
+	}
+
+	/* Epígrafe del logo: la dirección del beneficiario a la vista */
+	.proposito__card .proposito__sitio {
+		margin-top: var(--spacing-sm);
+		font-size: var(--text-sm);
+		text-align: center;
+	}
+
+	.proposito__sitio a {
+		font-weight: 700;
+		color: var(--color-brand);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		overflow-wrap: anywhere;
+	}
+
+	.proposito__sitio a:focus-visible {
+		outline-color: var(--color-brand);
+	}
+
+	.proposito__beneficiario img {
+		display: block;
+		width: 220px;
+		max-width: 100%;
+		height: auto;
 	}
 
 	@media (min-width: 768px) {
